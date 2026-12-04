@@ -636,6 +636,9 @@ struct baseTimer : public __tmr
  *
  * @note    flipISR with a function object that does not fit in std::function (lambda with
  *          captures, std::bind) allocates on the heap in the timer interrupt
+ * @note    C++14+: flipISR with a function or a lambda without captures can be used in any timer (also in a timer
+ *          created by the C API); flipISR with a lambda with captures or a function object can be used only
+ *          in a timer of the Timer class, which stores the function object
  */
 
 	struct Current
@@ -644,8 +647,7 @@ struct baseTimer : public __tmr
 		static
 		void flipISR ( std::nullptr_t )            { tmr_flipISR (nullptr); }
 		template<class F> static
-		void flipISR ( F&& _proc )                 { current()->fun = Fun_t(_proc);
-		                                             tmr_flipISR (fun_); }
+		void flipISR ( F&& _proc )                 { flipISR_    (std::forward<F>(_proc), std::is_convertible<F, fun_t *>()); }
 		template<typename F, typename... A> static
 		void flipISR ( F&& _proc, A&&... _args )   { flipISR(std::bind(std::forward<F>(_proc), std::forward<A>(_args)...)); }
 #else
@@ -656,6 +658,24 @@ struct baseTimer : public __tmr
 		void delayISR( const T& _delay )           { tmr_delayISR(Clock::count(_delay)); }
 		static
 		cnt_t overrunISR()                         { return tmr_overrunISR(); }
+#if __cplusplus >= 201402L
+	private:
+		// a function or a lambda without captures: a timer of the Timer class (proc == fun_) stores it in the timer object,
+		// in another timer (created by the C API) it becomes the proc of the timer (there is no Fun_t)
+		static
+		void flipISR_( fun_t * _proc, std::true_type )
+		{
+			if (tmr_thisISR()->proc == fun_) { current()->fun = _proc; tmr_flipISR(fun_); }
+			else                             {                         tmr_flipISR(_proc); }
+		}
+		// a lambda with captures or a function object is stored in the timer object: only in a timer of the Timer class
+		template<class F> static
+		void flipISR_( F&& _proc, std::false_type )
+		{
+			current()->fun = Fun_t(std::forward<F>(_proc));
+			tmr_flipISR(fun_);
+		}
+#endif
 	};
 };
 

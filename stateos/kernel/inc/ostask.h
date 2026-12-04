@@ -957,6 +957,10 @@ struct baseTask : public __tsk
 
 /**
  * @brief   provide set of functions for current task
+ *
+ * @note    C++14+: flip with a function or a lambda without captures can be used in any task (also in the main task
+ *          and in a task created by the C API); flip with a lambda with captures or a function object can be used
+ *          only in a task of the Task class, which stores the function object (assertion in DEBUG in the main task)
  */
 
 	struct Current
@@ -979,8 +983,7 @@ struct baseTask : public __tsk
 		void     pass      ()                   {        tsk_pass      (); }
 #if __cplusplus >= 201402L
 		template<class F> static
-		void     flip      ( F&&      _proc )   {        current()->fun = Fun_t(_proc);
-		                                                 tsk_flip      (fun_); }
+		void     flip      ( F&&      _proc )   {        flip_         (std::forward<F>(_proc), std::is_convertible<F, fun_t *>()); }
 #else
 		static
 		void     flip      ( fun_t  * _proc )   {        tsk_flip      (_proc); }
@@ -1005,6 +1008,25 @@ struct baseTask : public __tsk
 		void     delay     ( const T& _delay )  {        tsk_delay     (Clock::count(_delay)); }
 		static
 		void     suspend   ()                   {        tsk_suspend   (current()); }
+#if __cplusplus >= 201402L
+	private:
+		// a function or a lambda without captures: a task of the Task class (proc == fun_) stores it in the task object,
+		// in another task (the main task, a task created by the C API) it becomes the proc of the task (there is no Fun_t)
+		static
+		void     flip_     ( fun_t  * _proc, std::true_type )
+		{
+			if (tsk_this()->proc == fun_) { current()->fun = _proc; tsk_flip(fun_); }
+			else                          {                         tsk_flip(_proc); }
+		}
+		// a lambda with captures or a function object is stored in the task object: only in a task of the Task class
+		template<class F> static
+		void     flip_     ( F&&      _proc, std::false_type )
+		{
+			assert(tsk_this() != &MAIN); // the main task is not an object of the Task class
+			current()->fun = Fun_t(std::forward<F>(_proc));
+			tsk_flip(fun_);
+		}
+#endif
 	};
 };
 
