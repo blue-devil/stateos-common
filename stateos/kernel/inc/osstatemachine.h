@@ -408,6 +408,17 @@ hsm_t *hsm_new( unsigned limit ) { return hsm_create(limit); }
 void hsm_link( hsm_action_t *action );
 
 /**
+ * @brief   unlink hsm state action from the state action queue
+ *
+ * @param   action     pointer to hsm state action object
+ *
+ * @note    the action should be unlinked before its memory is released
+ * @note    does nothing if the action is not linked
+ */
+
+void hsm_unlink( hsm_action_t *action );
+
+/**
  * @brief   start hsm event dispatcher
  *
  * @param   hsm        pointer to hsm object
@@ -577,6 +588,7 @@ hsm_state_t *hsm_getState( hsm_t *hsm );
 #if defined(__cplusplus) && (__cplusplus >= 201402L) && !defined(__STATEOS_STDCXX)
 
 #include <iterator>
+#include <list>
 #include <vector>
 
 namespace stateos {
@@ -643,7 +655,8 @@ struct Action : public __hsm_action
 
 	private:
 
-	void link() { hsm_link(this); }
+	void link()   { hsm_link(this); }
+	void unlink() { hsm_unlink(this); }
 
 	template<unsigned>
 	friend struct StateMachineT;
@@ -654,21 +667,32 @@ struct Action : public __hsm_action
  *
  * @par     Constructor parameters
  *          - limit: size of an event queue (max number of stored events)
+ *
+ * @note    the actions of the table keep their addresses (std::list), so they can be added also after start()
+ *          (the next start() links them); the destructor unlinks them from the states: the state machine must be
+ *          stopped, with no task waiting on its event queue (assertion in DEBUG)
  */
 
 template<unsigned limit_ = 1>
 struct StateMachineT : public __hsm
 {
 	/// constructor, see the constructor parameters of the class
-	StateMachineT():                                  __hsm _HSM_INIT(limit_, data_), tab_{}     {}
+	StateMachineT():                                  __hsm _HSM_INIT(limit_, data_), tab_{} {}
 	/// constructor, see the constructor parameters of the class
-	StateMachineT( const std::vector<Action>& _tab ): __hsm _HSM_INIT(limit_, data_), tab_{_tab} {}
+	StateMachineT( const std::vector<Action>& _tab ): __hsm _HSM_INIT(limit_, data_), tab_(std::begin(_tab), std::end(_tab)) {}
 
 	/// move constructor
 	StateMachineT( StateMachineT&& _src ): __hsm _HSM_INIT(limit_, data_), tab_(std::move(_src.tab_))
 	{
 		assert(_src.state == nullptr && _src.evq.count == 0 && _src.evq.obj.queue == nullptr);
 		(void) _src;
+	}
+
+	/// destructor: unlinks the actions of the table from the states
+	~StateMachineT()
+	{
+		assert(__hsm::state == nullptr && __hsm::evq.obj.queue == nullptr);
+		for (auto& _action: tab_) _action.unlink();
 	}
 
 	StateMachineT( const StateMachineT& ) = delete;
@@ -740,7 +764,7 @@ struct StateMachineT : public __hsm
 	private:
 
 	unsigned            data_[limit_];
-	std::vector<Action> tab_;
+	std::list<Action>   tab_;
 };
 
 }     //  namespace

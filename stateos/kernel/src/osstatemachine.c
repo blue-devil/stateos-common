@@ -332,6 +332,28 @@ void hsm_link( hsm_action_t *action )
 }
 
 /* -------------------------------------------------------------------------- */
+void hsm_unlink( hsm_action_t *action )
+/* -------------------------------------------------------------------------- */
+{
+	hsm_action_t **ptr;
+
+	assert_tsk_context();
+	assert(action);
+	assert(action->owner);
+
+	sys_lock();
+	{
+		ptr = &action->owner->queue;
+		while (*ptr != NULL && *ptr != action) // find the action in the state action queue
+			ptr = &(*ptr)->next;
+
+		if (*ptr != NULL)                      // the action is linked
+			*ptr = action->next;
+	}
+	sys_unlock();
+}
+
+/* -------------------------------------------------------------------------- */
 void hsm_start( hsm_t *hsm, tsk_t *tsk, hsm_state_t *initState )
 /* -------------------------------------------------------------------------- */
 {
