@@ -51,7 +51,7 @@ DEPS       := $(OBJS:.o=.d)
 
 #----------------------------------------------------------#
 
-INCS       += $(abspath $(ARMCC)../../RV31/INC)
+SYSINC     += $(abspath $(ARMCC)../../RV31/INC)
 
 #----------------------------------------------------------#
 
@@ -101,7 +101,7 @@ clist=$(subst $(space),$(comma),$(strip $1))
 #----------------------------------------------------------#
 
 DEFS_F     := $(DEFS:%=-D%)
-INCS_F     := $(INCS:%=-I%)
+INCS_F     := $(INCS:%=-I%) $(SYSINC:%=-I%)
 DEFS_L     := $(DEFS_F:%=--pd=%)
 INCS_L     := $(INCS_F:%=--pd=%)
 LIB_DIRS   += $(abspath $(ARMCC)../../RV31/LIB)

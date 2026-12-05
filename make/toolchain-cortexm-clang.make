@@ -51,7 +51,7 @@ DEPS       := $(OBJS:.o=.d)
 
 #----------------------------------------------------------#
 
-INCS       += $(abspath $(CLANG)../../RV31/INC)
+SYSINC     += $(abspath $(CLANG)../../RV31/INC)
 
 #----------------------------------------------------------#
 
@@ -132,7 +132,7 @@ clist=$(subst $(space),$(comma),$(strip $1))
 #----------------------------------------------------------#
 
 DEFS_F     := $(DEFS:%=-D%)
-INCS_F     := $(INCS:%=-I%) $(PREINC:%=-include %)
+INCS_F     := $(INCS:%=-I%) $(SYSINC:%=-isystem%) $(PREINC:%=-include %)
 DEFS_L     := $(DEFS_F:%=--pd=%)
 INCS_L     := $(INCS_F:%=--pd=%)
 LIB_DIRS   += $(abspath $(CLANG)../../RV31/LIB)

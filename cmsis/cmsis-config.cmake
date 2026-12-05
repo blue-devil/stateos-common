@@ -8,7 +8,7 @@ add_library(cmsis INTERFACE)
 add_library(cmsis::core ALIAS cmsis)
 
 target_include_directories(cmsis
-	INTERFACE
+	SYSTEM INTERFACE
 	${CMAKE_CURRENT_LIST_DIR}/include
 	${CMAKE_CURRENT_LIST_DIR}/${TARGET_DEVICE}
 )

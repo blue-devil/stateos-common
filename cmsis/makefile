@@ -9,7 +9,7 @@ ifndef TARGET_DEVICE
 $(error Please define TARGET_DEVICE before including cmsis-core package)
 endif
 
-INCS += $(COMMON)/cmsis/include
-INCS += $(COMMON)/cmsis/$(TARGET_DEVICE)
+SYSINC += $(COMMON)/cmsis/include
+SYSINC += $(COMMON)/cmsis/$(TARGET_DEVICE)
 
 endif
