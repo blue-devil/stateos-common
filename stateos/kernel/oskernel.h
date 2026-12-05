@@ -331,6 +331,10 @@ void core_tsk_idle( void );
 // frees resources of given object
 void core_res_free( obj_t *obj );
 
+// frees resources of given task
+// first destroys the function object of a task of the Task class (C++14+, System.dtor)
+void core_tsk_free( tsk_t *tsk );
+
 // garbage collection procedure
 void core_tsk_deleter( void );
 

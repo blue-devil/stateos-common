@@ -246,7 +246,7 @@ int tsk_detach( tsk_t *tsk )
 		else
 		if (tsk->hdr.id == ID_STOPPED)              // task is already inactive
 		{
-			core_res_free(&tsk->obj);               // release resources
+			core_tsk_free(tsk);                     // release resources
 			result = E_SUCCESS;
 		}
 		else                                        // task is active and can be detached
@@ -285,7 +285,7 @@ int tsk_join( tsk_t *tsk )
 		if (result != E_FAILURE &&                            // task has not been detached
 		    result != E_DELETED &&                            // task has not been deleted
 		    tsk->hdr.id == ID_STOPPED)                        // task is still inactive
-			core_res_free(&tsk->obj);                         // release resources
+			core_tsk_free(tsk);                               // release resources
 	}
 	sys_unlock();
 
@@ -430,7 +430,7 @@ int tsk_destroy( tsk_t *tsk )
 				priv_tsk_stop(tsk);                     // remove task from all queues
 			}
 
-			core_res_free(&tsk->obj);                   // release resources
+			core_tsk_free(tsk);                         // release resources
 			result = E_SUCCESS;
 		}
 	}

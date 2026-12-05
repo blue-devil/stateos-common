@@ -952,6 +952,10 @@ struct baseTask : public __tsk
 #if __cplusplus >= 201402L
 	static
 	void     fun_     ()                   {        current()->fun(); }
+	// System.dtor: the kernel releases the memory of a dynamic task (Create, Detached) with free(), without the destructor,
+	// so it calls this function first; a task created by the C API (proc != fun_) has no function object
+	static
+	void     dtor_    ( tsk_t  * _tsk )    { if (_tsk->proc == fun_) static_cast<baseTask *>(_tsk)->fun = nullptr; }
 	Fun_t    fun;
 #endif
 
@@ -1207,6 +1211,9 @@ public:
  * @return  std::unique_ptr / pointer to dynamic joinable TaskT<> object
  *
  * @note    use only in thread mode
+ * @note    C++14+: the function object of the task is destroyed by the kernel when it releases the task (join, detach,
+ *          destroy, the end of a detached task), in a critical section and, in the case of a detached task, possibly
+ *          in the idle task: its destructor must not block
  */
 
 	template<class F> static
@@ -1215,6 +1222,9 @@ public:
 		auto tsk = new (std::nothrow) TaskT<size_>(_prio, _proc);
 		if (tsk != nullptr)
 		{
+#if __cplusplus >= 201402L
+			System.dtor = dtor_;
+#endif
 			tsk->__tsk::obj.res = tsk;
 			tsk->start();
 		}
@@ -1261,6 +1271,8 @@ public:
  * @return  std::unique_ptr / pointer to dynamic detached TaskT<> object
  *
  * @note    use only in thread mode
+ * @note    C++14+: the function object of the task is destroyed by the kernel when it releases the task (the end
+ *          of the task), in a critical section, possibly in the idle task: its destructor must not block
  */
 
 	template<class F> static
@@ -1269,6 +1281,9 @@ public:
 		auto tsk = new (std::nothrow) TaskT<size_>(_prio, _proc);
 		if (tsk != nullptr)
 		{
+#if __cplusplus >= 201402L
+			System.dtor = dtor_;
+#endif
 			tsk->__tsk::obj.res = tsk;
 			tsk->__tsk::owner = tsk;
 			tsk->start();

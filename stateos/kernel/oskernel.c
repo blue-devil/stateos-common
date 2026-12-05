@@ -932,6 +932,16 @@ void core_res_free( obj_t *obj )
 
 /* -------------------------------------------------------------------------- */
 
+void core_tsk_free( tsk_t *tsk )
+{
+	void *ptr = tsk->obj.res;
+	if (ptr != NULL && ptr != RELEASED && System.dtor != NULL)
+		System.dtor(tsk);               // C++14+: destroy the function object of the task
+	core_res_free(&tsk->obj);
+}
+
+/* -------------------------------------------------------------------------- */
+
 void core_tsk_deleter( void )
 {
 	tsk_t *tsk;
@@ -940,7 +950,7 @@ void core_tsk_deleter( void )
 	{
 		core_tsk_unlink(tsk, 0);        // remove task from DESTRUCTOR queue; ignored event value
 		core_tmr_remove((tmr_t *)tsk);  // remove task from WAIT queue
-		core_res_free(&tsk->obj);       // release resources
+		core_tsk_free(tsk);             // release resources
 	}
 }
 
