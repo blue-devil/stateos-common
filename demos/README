@@ -22,6 +22,7 @@ Features:
 - removed sys_stop function
 - removed tsk_killAll definition
 - removed tsk_main definition
+- added support for stm32l4: the stm32l4discovery configurations (make and CMake) set the device stm32l4, which had no port (osport.h: No such file or directory); the port is a copy of stm32f4 with stm32l4xx.h
 ---------
 1.0
 - updated os version
