@@ -29,6 +29,12 @@
 
  ******************************************************************************/
 
+#if defined(__GNUC__) && !defined(__clang__) && (__GNUC__ >= 9) && defined(__ARM_FP)
+// GCC copies 64-bit values (cnt_t with OS_TIMER_SIZE 64) through the FPU registers: every task that called the kernel
+// would have the floating-point context (the extended exception frame and s16-s31 in the context switch)
+#pragma GCC target ("general-regs-only")
+#endif
+
 #include "inc/ostask.h"
 #include "inc/oscriticalsection.h"
 
