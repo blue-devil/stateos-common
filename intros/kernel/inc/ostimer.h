@@ -487,68 +487,68 @@ void tmr_delay( cnt_t delay ) { tmr_this()->delay = delay; }
 #if defined(__cplusplus)
 namespace intros {
 
-/******************************************************************************
+/**
+ * @brief   create and initialize base class for timer objects
  *
- * Class             : baseTimer
+ * @par     Constructor parameters
+ *          - proc: callback procedure
+ *            - nullptr: no callback
  *
- * Description       : create and initialize base class for timer objects
- *
- * Constructor parameters
- *   proc            : callback procedure
- *                     nullptr: no callback
- *
- * Note              : for internal use
- *
- ******************************************************************************/
+ * @note    for internal use: base class of Timer, defines the functions of the timer object
+ */
 
 struct baseTimer : public __tmr
 {
+	/// constructor, see the constructor parameters of the class
 	baseTimer(): __tmr _TMR_INIT(nullptr) {}
 #if __cplusplus >= 201402L
+	/// constructor, see the constructor parameters of the class
 	template<class F>
 	baseTimer( F&& _proc ): __tmr _TMR_INIT(fun_), fun{_proc} {}
 #else
+	/// constructor, see the constructor parameters of the class
 	baseTimer( fun_t *_proc ): __tmr _TMR_INIT(_proc) {}
 #endif
 
-	void reset        ()                                                    {        tmr_reset        (this); }
-	void kill         ()                                                    {        tmr_kill         (this); }
+	void reset        ()                                                    {        tmr_reset        (this); }                                                       ///< tmr_reset()
+	void kill         ()                                                    {        tmr_kill         (this); }                                                       ///< tmr_kill()
 	template<typename T>
-	void start        ( const T& _delay, const T& _period )                 {        tmr_start        (this, Clock::count(_delay), Clock::count(_period)); }
+	void start        ( const T& _delay, const T& _period )                 {        tmr_start        (this, Clock::count(_delay), Clock::count(_period)); }          ///< tmr_start()
 	template<typename T>
-	void startFor     ( const T& _delay )                                   {        tmr_startFor     (this, Clock::count(_delay)); }
+	void startFor     ( const T& _delay )                                   {        tmr_startFor     (this, Clock::count(_delay)); }                                 ///< tmr_startFor()
 	template<typename T>
-	void startPeriodic( const T& _period )                                  {        tmr_startPeriodic(this, Clock::count(_period)); }
+	void startPeriodic( const T& _period )                                  {        tmr_startPeriodic(this, Clock::count(_period)); }                                ///< tmr_startPeriodic()
 	template<typename T>
-	void startNext    ( const T& _delay )                                   {        tmr_startNext    (this, Clock::count(_delay)); }
+	void startNext    ( const T& _delay )                                   {        tmr_startNext    (this, Clock::count(_delay)); }                                 ///< tmr_startNext()
 	template<typename T>
-	void startUntil   ( const T& _time )                                    {        tmr_startUntil   (this, Clock::until(_time)); }
+	void startUntil   ( const T& _time )                                    {        tmr_startUntil   (this, Clock::until(_time)); }                                  ///< tmr_startUntil()
 #if __cplusplus >= 201402L
 	template<typename T>
-	void startFrom    ( const T& _delay, const T& _period, std::nullptr_t ) {        tmr_startFrom    (this, Clock::count(_delay), Clock::count(_period), nullptr); }
+	void startFrom    ( const T& _delay, const T& _period, std::nullptr_t ) {        tmr_startFrom    (this, Clock::count(_delay), Clock::count(_period), nullptr); } ///< tmr_startFrom()
+	/// tmr_startFrom()
 	template<typename T, class F>
 	void startFrom    ( const T& _delay, const T& _period, F&&     _proc )  {        fun = Fun_t(_proc);
 	                                                                                 tmr_startFrom    (this, Clock::count(_delay), Clock::count(_period), fun_); }
 #else
 	template<typename T>
-	void startFrom    ( const T& _delay, const T& _period, fun_t * _proc )  {        tmr_startFrom    (this, Clock::count(_delay), Clock::count(_period), _proc); }
+	void startFrom    ( const T& _delay, const T& _period, fun_t * _proc )  {        tmr_startFrom    (this, Clock::count(_delay), Clock::count(_period), _proc); }   ///< tmr_startFrom()
 #endif
-	void stop         ()                                                    {        tmr_stop         (this); }
-	int  take         ()                                                    { return tmr_take         (this); }
-	int  expired      ()                                                    { return tmr_expired      (this); }
-	int  tryWait      ()                                                    { return tmr_tryWait      (this); }
+	void stop         ()                                                    {        tmr_stop         (this); }                                                       ///< tmr_stop()
+	int  take         ()                                                    { return tmr_take         (this); }                                                       ///< tmr_take()
+	int  expired      ()                                                    { return tmr_expired      (this); }                                                       ///< tmr_expired()
+	int  tryWait      ()                                                    { return tmr_tryWait      (this); }                                                       ///< tmr_tryWait()
 	template<typename T>
-	int  waitFor      ( const T& _delay )                                   { return tmr_waitFor      (this, Clock::count(_delay)); }
+	int  waitFor      ( const T& _delay )                                   { return tmr_waitFor      (this, Clock::count(_delay)); }                                 ///< tmr_waitFor()
 	template<typename T>
-	int  waitNext     ( const T& _delay )                                   { return tmr_waitNext     (this, Clock::count(_delay)); }
+	int  waitNext     ( const T& _delay )                                   { return tmr_waitNext     (this, Clock::count(_delay)); }                                 ///< tmr_waitNext()
 	template<typename T>
-	int  waitUntil    ( const T& _time )                                    { return tmr_waitUntil    (this, Clock::until(_time)); }
-	int  wait         ()                                                    { return tmr_wait         (this); }
+	int  waitUntil    ( const T& _time )                                    { return tmr_waitUntil    (this, Clock::until(_time)); }                                  ///< tmr_waitUntil()
+	int  wait         ()                                                    { return tmr_wait         (this); }                                                       ///< tmr_wait()
 	explicit
-	operator bool     () const                                              { return __tmr::hdr.id != ID_STOPPED; }
+	operator bool     () const                                              { return __tmr::hdr.id != ID_STOPPED; }                                                   ///< true if the timer is not stopped
 
 	template<class T = baseTimer> static
-	T *  current      ()                                                    { return static_cast<T *>(tmr_this()); }
+	T *  current      ()                                                    { return static_cast<T *>(tmr_this()); }                                                  ///< tmr_this() as a pointer to an object of class T
 
 #if __cplusplus >= 201402L
 	static
@@ -565,7 +565,7 @@ struct baseTimer : public __tmr
 #endif
 
 /**
- * @brief   provide set of functions for current timer
+ * @brief   provide set of functions for current timer (thisTimer, this_timer)
  *
  * @note    C++14+: flip with a function or a lambda without captures can be used in any timer (also in a timer
  *          created by the C API); flip with a lambda with captures or a function object can be used only
@@ -576,17 +576,17 @@ struct baseTimer : public __tmr
 	{
 #if __cplusplus >= 201402L
 		static
-		void flip ( std::nullptr_t )            { tmr_flip (nullptr); }
+		void flip ( std::nullptr_t )            { tmr_flip (nullptr); }                                                   ///< tmr_flip()
 		template<class F> static
-		void flip ( F&& _proc )                 { flip_    (std::forward<F>(_proc), std::is_convertible<F, fun_t *>()); }
+		void flip ( F&& _proc )                 { flip_    (std::forward<F>(_proc), std::is_convertible<F, fun_t *>()); } ///< tmr_flip()
 		template<typename F, typename... A> static
-		void flip ( F&& _proc, A&&... _args )   { flip(std::bind(std::forward<F>(_proc), std::forward<A>(_args)...)); }
+		void flip ( F&& _proc, A&&... _args )   { flip(std::bind(std::forward<F>(_proc), std::forward<A>(_args)...)); }   ///< tmr_flip() with the arguments bound to the function
 #else
 		static
-		void flip ( fun_t  * _proc )            { tmr_flip (_proc); }
+		void flip ( fun_t  * _proc )            { tmr_flip (_proc); }                                                     ///< tmr_flip()
 #endif
 		template<typename T> static
-		void delay( const T& _delay )           { tmr_delay(Clock::count(_delay)); }
+		void delay( const T& _delay )           { tmr_delay(Clock::count(_delay)); }                                      ///< tmr_delay()
 #if __cplusplus >= 201402L
 	private:
 		// a function or a lambda without captures: a timer of the Timer class (proc == fun_) stores it in the timer object,
@@ -608,8 +608,8 @@ struct baseTimer : public __tmr
 	};
 };
 
-using thisTimer = baseTimer::Current;
-using this_timer = baseTimer::Current;
+using thisTimer = baseTimer::Current;  ///< set of functions for the current timer (baseTimer::Current)
+using this_timer = baseTimer::Current; ///< alias of thisTimer
 
 /**
  * @brief   create and initialize a timer object
