@@ -239,6 +239,9 @@ void port_ctx_switchNow( void )
 // called with the interrupts masked by port_set_lock
 // the interrupt pending since port_set_lock must not be missed
 // (the pending interrupt wakes up the processor and is handled after port_clr_lock)
+// STM32F4 erratum (ES0182 2.1.3): with the prefetch off (STM32F40x/41x revision A) and DBG_SLEEP or DBG_STOP set
+// by the debugger, WFI at an address 0x...4 can execute unreachable instructions after the wake-up; three NOPs after
+// WFI (workaround of the erratum) are not always enough, so WFI is aligned to 8 bytes (it never lies at 0x...4)
 
 __STATIC_INLINE
 void port_sys_wait( void )
@@ -246,12 +249,12 @@ void port_sys_wait( void )
 #if OS_LOCK_LEVEL && (__CORTEX_M >= 3)
 	__disable_irq();       // interrupts masked by BASEPRI do not wake up the processor
 	__set_BASEPRI(0);
-	__WFI();
+	__ASM volatile (".balign 8\n\twfi" ::: "memory");
 	__NOP(); __NOP(); __NOP(); // STM32F4 erratum (ES0182 2.1.3): wake-up from WFI with prefetch off while debugging
 	port_set_lock();
 	__enable_irq();
 #else
-	__WFI();
+	__ASM volatile (".balign 8\n\twfi" ::: "memory");
 	__NOP(); __NOP(); __NOP(); // STM32F4 erratum (ES0182 2.1.3): wake-up from WFI with prefetch off while debugging
 #endif
 }
