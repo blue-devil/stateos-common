@@ -889,34 +889,33 @@ struct baseStack
 #endif
 };
 
-/******************************************************************************
+/**
+ * @brief   create and initialize base class for task objects
  *
- * Class             : baseTask
+ * @par     Constructor parameters
+ *          - prio: initial task priority (any unsigned int value)
+ *          - proc: task proc (initial task function) doesn't have to be noreturn-type
+ *            it will be executed into an infinite system-implemented loop
+ *          - stack: base of task's private stack storage
+ *          - size: size of task private stack (in bytes)
  *
- * Description       : create and initialize base class for task objects
- *
- * Constructor parameters
- *   prio            : initial task priority (any unsigned int value)
- *   proc            : task proc (initial task function) doesn't have to be noreturn-type
- *                     it will be executed into an infinite system-implemented loop
- *   stack           : base of task's private stack storage
- *   size            : size of task private stack (in bytes)
- *
- * Note              : for internal use
- *
- ******************************************************************************/
+ * @note    for internal use: base class of TaskT (Task), defines the functions of the task object
+ */
 
 struct baseTask : public __tsk
 {
 #if __cplusplus >= 201402L
+	/// constructor, see the constructor parameters of the class
 	template<class F>
 	baseTask( const unsigned _prio, F&&     _proc, stk_t * const _stack, const size_t _size ): __tsk _TSK_INIT(_prio, fun_, _stack, _size), fun{_proc} {}
 #else
+	/// constructor, see the constructor parameters of the class
 	baseTask( const unsigned _prio, fun_t * _proc, stk_t * const _stack, const size_t _size ): __tsk _TSK_INIT(_prio, _proc, _stack, _size) {}
 #endif
 
-	void     start    ()                   {        tsk_start    (this); }
+	void     start    ()                   {        tsk_start    (this); }          ///< tsk_start()
 #if __cplusplus >= 201402L
+	/// tsk_startFrom()
 	template<class F>
 	void     startFrom( F&&      _proc )
 	{
@@ -931,23 +930,23 @@ struct baseTask : public __tsk
 		}                                     // the replaced function is destroyed outside the critical section
 	}
 #else
-	void     startFrom( fun_t  * _proc )   {        tsk_startFrom(this, _proc); }
+	void     startFrom( fun_t  * _proc )   {        tsk_startFrom(this, _proc); }   ///< tsk_startFrom()
 #endif
-	int      detach   ()                   { return tsk_detach   (this); }
-	int      join     ()                   { return tsk_join     (this); }
-	int      reset    ()                   { return tsk_reset    (this); }
-	int      kill     ()                   { return tsk_kill     (this); }
-	int      destroy  ()                   { return tsk_destroy  (this); }
-	unsigned prio     ()                   { return __tsk::basic; }
-	unsigned getPrio  ()                   { return __tsk::basic; }
-	int      suspend  ()                   { return tsk_suspend  (this); }
-	int      resume   ()                   { return tsk_resume   (this); }
-	int      resumeISR()                   { return tsk_resumeISR(this); }
+	int      detach   ()                   { return tsk_detach   (this); }          ///< tsk_detach()
+	int      join     ()                   { return tsk_join     (this); }          ///< tsk_join()
+	int      reset    ()                   { return tsk_reset    (this); }          ///< tsk_reset()
+	int      kill     ()                   { return tsk_kill     (this); }          ///< tsk_kill()
+	int      destroy  ()                   { return tsk_destroy  (this); }          ///< tsk_destroy()
+	unsigned prio     ()                   { return __tsk::basic; }                 ///< basic priority of the task
+	unsigned getPrio  ()                   { return __tsk::basic; }                 ///< basic priority of the task
+	int      suspend  ()                   { return tsk_suspend  (this); }          ///< tsk_suspend()
+	int      resume   ()                   { return tsk_resume   (this); }          ///< tsk_resume()
+	int      resumeISR()                   { return tsk_resumeISR(this); }          ///< tsk_resumeISR()
 	explicit
-	operator bool     () const             { return __tsk::hdr.id != ID_STOPPED; }
+	operator bool     () const             { return __tsk::hdr.id != ID_STOPPED; }  ///< true if the task is not stopped
 
 	template<class T = baseTask> static
-	T *      current  ()                   { return static_cast<T *>(tsk_this()); }
+	T *      current  ()                   { return static_cast<T *>(tsk_this()); } ///< tsk_this() as a pointer to an object of class T
 
 #if __cplusplus >= 201402L
 	static
@@ -960,7 +959,7 @@ struct baseTask : public __tsk
 #endif
 
 /**
- * @brief   provide set of functions for current task
+ * @brief   provide set of functions for current task (thisTask, this_task)
  *
  * @note    C++14+: flip with a function or a lambda without captures can be used in any task (also in the main task
  *          and in a task created by the C API); flip with a lambda with captures or a function object can be used
@@ -970,48 +969,48 @@ struct baseTask : public __tsk
 	struct Current
 	{
 		static
-		int      detach    ()                   { return tsk_detach    (current()); }
+		int      detach    ()                   { return tsk_detach    (current()); }                                                 ///< tsk_detach()
 		static
-		void     stop      ()                   {        tsk_stop      (); }
+		void     stop      ()                   {        tsk_stop      (); }                                                          ///< tsk_stop()
 		static
-		void     exit      ()                   {        tsk_exit      (); }
+		void     exit      ()                   {        tsk_exit      (); }                                                          ///< tsk_exit()
 		static
-		int      reset     ()                   { return tsk_reset     (current()); }
+		int      reset     ()                   { return tsk_reset     (current()); }                                                 ///< tsk_reset()
 		static
-		int      kill      ()                   { return tsk_kill      (current()); }
+		int      kill      ()                   { return tsk_kill      (current()); }                                                 ///< tsk_kill()
 		static
-		int      destroy   ()                   { return tsk_destroy   (current()); }
+		int      destroy   ()                   { return tsk_destroy   (current()); }                                                 ///< tsk_destroy()
 		static
-		void     yield     ()                   {        tsk_yield     (); }
+		void     yield     ()                   {        tsk_yield     (); }                                                          ///< tsk_yield()
 		static
-		void     pass      ()                   {        tsk_pass      (); }
+		void     pass      ()                   {        tsk_pass      (); }                                                          ///< tsk_pass()
 #if __cplusplus >= 201402L
 		template<class F> static
-		void     flip      ( F&&      _proc )   {        flip_         (std::forward<F>(_proc), std::is_convertible<F, fun_t *>()); }
+		void     flip      ( F&&      _proc )   {        flip_         (std::forward<F>(_proc), std::is_convertible<F, fun_t *>()); } ///< tsk_flip()
 #else
 		static
-		void     flip      ( fun_t  * _proc )   {        tsk_flip      (_proc); }
+		void     flip      ( fun_t  * _proc )   {        tsk_flip      (_proc); }                                                     ///< tsk_flip()
 #endif
 		static
-		void     setPrio   ( unsigned _prio )   {        tsk_setPrio   (_prio); }
+		void     setPrio   ( unsigned _prio )   {        tsk_setPrio   (_prio); }                                                     ///< tsk_setPrio()
 		static
-		void     prio      ( unsigned _prio )   {        tsk_prio      (_prio); }
+		void     prio      ( unsigned _prio )   {        tsk_prio      (_prio); }                                                     ///< tsk_prio()
 		static
-		unsigned getPrio   ()                   { return tsk_getPrio   (); }
+		unsigned getPrio   ()                   { return tsk_getPrio   (); }                                                          ///< tsk_getPrio()
 		static
-		unsigned prio      ()                   { return tsk_getPrio   (); }
+		unsigned prio      ()                   { return tsk_getPrio   (); }                                                          ///< tsk_getPrio()
 		template<typename T> static
-		void     sleepFor  ( const T& _delay )  {        tsk_sleepFor  (Clock::count(_delay)); }
+		void     sleepFor  ( const T& _delay )  {        tsk_sleepFor  (Clock::count(_delay)); }                                      ///< tsk_sleepFor()
 		template<typename T> static
-		void     sleepNext ( const T& _delay )  {        tsk_sleepNext (Clock::count(_delay)); }
+		void     sleepNext ( const T& _delay )  {        tsk_sleepNext (Clock::count(_delay)); }                                      ///< tsk_sleepNext()
 		template<typename T> static
-		void     sleepUntil( const T& _time )   {        tsk_sleepUntil(Clock::until(_time)); }
+		void     sleepUntil( const T& _time )   {        tsk_sleepUntil(Clock::until(_time)); }                                       ///< tsk_sleepUntil()
 		static
-		void     sleep     ()                   {        tsk_sleep     (); }
+		void     sleep     ()                   {        tsk_sleep     (); }                                                          ///< tsk_sleep()
 		template<typename T> static
-		void     delay     ( const T& _delay )  {        tsk_delay     (Clock::count(_delay)); }
+		void     delay     ( const T& _delay )  {        tsk_delay     (Clock::count(_delay)); }                                      ///< tsk_delay()
 		static
-		void     suspend   ()                   {        tsk_suspend   (current()); }
+		void     suspend   ()                   {        tsk_suspend   (current()); }                                                 ///< tsk_suspend()
 #if __cplusplus >= 201402L
 	private:
 		// a function or a lambda without captures: a task of the Task class (proc == fun_) stores it in the task object,
@@ -1034,8 +1033,8 @@ struct baseTask : public __tsk
 	};
 };
 
-using thisTask = baseTask::Current;
-using this_task = baseTask::Current;
+using thisTask = baseTask::Current;  ///< set of functions for the current task (baseTask::Current)
+using this_task = baseTask::Current; ///< alias of thisTask
 
 /**
  * @brief   create and initialize complete work area for task object

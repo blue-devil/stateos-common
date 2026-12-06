@@ -79,10 +79,17 @@ void sys_resume( void );
 /* -------------------------------------------------------------------------- */
 
 #ifdef __cplusplus
+/**
+ * @brief   C++ API of StateOS
+ *
+ *          classes of the system objects (e.g. Semaphore, Task, Timer) and functions of the current task and timer
+ *          (thisTask, thisTimer); os.h defines os as an alias of this namespace
+ */
+
 namespace stateos {
 
-static inline void suspend() { sys_suspend(); }
-static inline void resume () { sys_resume (); }
+static inline void suspend() { sys_suspend(); } ///< sys_suspend()
+static inline void resume () { sys_resume (); } ///< sys_resume()
 
 }     //  namespace
 #endif//__cplusplus
