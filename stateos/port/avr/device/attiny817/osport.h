@@ -138,7 +138,7 @@ __STATIC_INLINE
 void port_tmr_start( uint16_t timeout )
 {
 #if HW_TIMER_SIZE
-	TCA0.SINGLE.CMP2 = TCA0.SINGLE.CNT + timeout;
+	TCA0.SINGLE.CMP2 = timeout;
 	TCA0.SINGLE.INTCTRL |= TCA_SINGLE_CMP2_bm;
 #else
 	(void) timeout;
@@ -147,13 +147,15 @@ void port_tmr_start( uint16_t timeout )
 
 /* -------------------------------------------------------------------------- */
 // force timer interrupt
+// TCA0 cannot set the compare flag by software (as TIM->EGR in the Cortex-M and STM8 ports), so the time breakpoint
+// is set a few timer ticks ahead (at least 64 CPU cycles): the counter cannot pass it before the write, and the
+// interrupt comes without waiting with the interrupts masked
 
 __STATIC_INLINE
 void port_tmr_force( void )
 {
 #if HW_TIMER_SIZE
-	TCA0.SINGLE.CMP2 = TCA0.SINGLE.CNT + 1;
-	while ((TCA0.SINGLE.INTFLAGS & TCA_SINGLE_CMP2_bm) == 0);
+	TCA0.SINGLE.CMP2 = TCA0.SINGLE.CNT + (uint16_t)(64 / ((CPU_FREQUENCY) / (OS_FREQUENCY)) + 2);
 	TCA0.SINGLE.INTCTRL |= TCA_SINGLE_CMP2_bm;
 #endif
 }
