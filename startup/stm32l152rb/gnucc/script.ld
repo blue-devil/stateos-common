@@ -107,11 +107,31 @@ SECTIONS
 
 		__data_start = .;
 		*(.data* .gnu.linkonce.d.*)
+		*(.got .got.* .igot .igot.*)
 		. = ALIGN(4);
 		__data_end = .;
 	} > RAM AT > ROM
 
 	__data_size = SIZEOF(.data);
+
+	.tdata : ALIGN(4)
+	{
+		__tdata_source = LOADADDR(.tdata);
+
+		__tdata_start = .;
+		*(.tdata .tdata.* .gnu.linkonce.td.*)
+		__tdata_end = .;
+	} > RAM AT > ROM
+
+	.tbss (NOLOAD) :
+	{
+		__tbss_start = .;
+		*(.tbss .tbss.* .gnu.linkonce.tb.*)
+		*(.tcommon)
+		__tbss_end = .;
+	} > RAM
+
+	__tls_align = MAX(ALIGNOF(.tdata), ALIGNOF(.tbss));
 
 	.bss (NOLOAD) : ALIGN(4)
 	{
@@ -123,16 +143,6 @@ SECTIONS
 	} > RAM
 
 	__bss_size = SIZEOF(.bss);
-
-	.tbss (NOLOAD) : ALIGN(8)
-	{
-	    __tbss_start = .;
-    	*(.tbss .tbss.* .gnu.linkonce.tb.*)
-	    *(.tcommon)
-    	__tbss_end = .;
-	} > RAM
-
-	__tbss_size = SIZEOF(.tbss);
 
 	.noinit (NOLOAD) : ALIGN(4)
 	{

@@ -190,15 +190,56 @@ int __cxa_thread_atexit(void (*dtor)(void *), void *obj, void * /*dso_handle*/)
 	return 0;
 }
 
-#if __GNUC__ >= 15
+// native TLS (a toolchain without --disable-tls): each thread gets its own copy of the TLS segment after the 8-byte TCB
 
-extern"C"
-void *__aeabi_read_tp()
+extern "C" char __tdata_source[], __tdata_start[], __tdata_end[], __tbss_end[], __tls_align[]; // linker script
+
+static __emutls_object tls_segment{};
+
+extern "C"
+void *__aeabi_read_tp_impl() noexcept
 {
-	static char tls[OS_STACK_SIZE] __attribute__((aligned(8)));
-	return tls;
+	size_t tcb = reinterpret_cast<size_t>(__tls_align) > 8 ? reinterpret_cast<size_t>(__tls_align) : 8;
+	if (tls_segment.size == 0) // the first access: every thread writes the same values
+	{
+		tls_segment.align = tcb;
+		__asm volatile ("" ::: "memory"); // align before size
+		tls_segment.size = tcb + static_cast<size_t>(__tbss_end - __tdata_start);
+	}
+	char *tp = static_cast<char *>(__emutls_get_address(&tls_segment));
+	if (*reinterpret_cast<size_t *>(tp) == 0) // the first access of the thread: the block is zeroed (TCB and .tbss)
+	{
+		::memcpy(tp + tcb, __tdata_source, static_cast<size_t>(__tdata_end - __tdata_start));
+		*reinterpret_cast<size_t *>(tp) = 1;
+	}
+	return tp;
 }
 
+// GCC keeps r1-r3 and the FPU registers live across the call; the FPU registers are saved only if CONTROL.FPCA is set
+
+extern "C" __attribute__((naked))
+void *__aeabi_read_tp()
+{
+	__asm volatile
+	(
+		"push  {r1, r2, r3, lr}     \n"
+#if __ARM_FP
+		"mrs   r1, control          \n"
+		"tst   r1, #4               \n"
+		"beq   1f                   \n"
+		"vpush {s0-s15}             \n"
+		"vmrs  r1, fpscr            \n"
+		"push  {r1, r2}             \n"
+		"bl    __aeabi_read_tp_impl \n"
+		"pop   {r1, r2}             \n"
+		"vmsr  fpscr, r1            \n"
+		"vpop  {s0-s15}             \n"
+		"pop   {r1, r2, r3, pc}     \n"
+		"1:                         \n"
 #endif
+		"bl    __aeabi_read_tp_impl \n"
+		"pop   {r1, r2, r3, pc}     \n"
+	);
+}
 
 #endif // _GLIBCXX_HAS_GTHREADS
