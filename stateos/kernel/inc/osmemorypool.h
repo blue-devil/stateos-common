@@ -100,7 +100,7 @@ typedef struct __mem mem_id [];
  ******************************************************************************/
 
 #ifndef __cplusplus
-#define               _MEM_DATA( _limit, _size ) (que_t[_limit * (1 + _size)]){ { NULL } }
+#define               _MEM_DATA( _limit, _size ) (que_t[(_limit) * (1 + (_size))]){ { NULL } }
 #endif
 
 /**
@@ -112,7 +112,7 @@ typedef struct __mem mem_id [];
  */
 
 #define             OS_MEM_BUFFER( buf, limit, size ) \
-                       que_t buf[limit * (1 + MEM_SIZE(size))]
+                       que_t buf[(limit) * (1 + MEM_SIZE(size))]
 
 /**
  * @brief   define and initialize a memory pool object
@@ -122,13 +122,13 @@ typedef struct __mem mem_id [];
  * @param   size       size of memory object (in bytes)
  */
 
-#define             OS_MEM( mem, limit, size )                        \
-                static que_t mem##__buf[limit * (1 + MEM_SIZE(size))]; \
+#define             OS_MEM( mem, limit, size )                          \
+                static que_t mem##__buf[(limit) * (1 + MEM_SIZE(size))]; \
                        mem_t mem[] = { _MEM_INIT( limit, MEM_SIZE(size), mem##__buf ) }
 
 /** static alias of OS_MEM() */
-#define         static_MEM( mem, limit, size )                        \
-                static que_t mem##__buf[limit * (1 + MEM_SIZE(size))]; \
+#define         static_MEM( mem, limit, size )                          \
+                static que_t mem##__buf[(limit) * (1 + MEM_SIZE(size))]; \
                 static mem_t mem[] = { _MEM_INIT( limit, MEM_SIZE(size), mem##__buf ) }
 
 /**

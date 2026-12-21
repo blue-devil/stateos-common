@@ -79,7 +79,7 @@ typedef struct __box box_id [];
  *
  ******************************************************************************/
 
-#define               _BOX_INIT( _limit, _size, _data ) { _OBJ_INIT(), 0, _limit * _size, _size, 0, 0, _data }
+#define               _BOX_INIT( _limit, _size, _data ) { _OBJ_INIT(), 0, (_limit) * (_size), _size, 0, 0, _data }
 
 /******************************************************************************
  *
@@ -98,7 +98,7 @@ typedef struct __box box_id [];
  ******************************************************************************/
 
 #ifndef __cplusplus
-#define               _BOX_DATA( _limit, _size ) (char[_limit * _size]){ 0 }
+#define               _BOX_DATA( _limit, _size ) (char[(_limit) * (_size)]){ 0 }
 #endif
 
 /**
@@ -110,7 +110,7 @@ typedef struct __box box_id [];
  */
 
 #define             OS_BOX_BUFFER( buf, limit, size ) \
-                       char buf[limit * size]
+                       char buf[(limit) * (size)]
 
 /**
  * @brief   define and initialize a mailbox queue object
@@ -120,13 +120,13 @@ typedef struct __box box_id [];
  * @param   size       size of a single mail (in bytes)
  */
 
-#define             OS_BOX( box, limit, size )       \
-                static char box##__buf[limit * size]; \
+#define             OS_BOX( box, limit, size )           \
+                static char box##__buf[(limit) * (size)]; \
                        box_t box[] = { _BOX_INIT( limit, size, box##__buf ) }
 
 /** static alias of OS_BOX() */
-#define         static_BOX( box, limit, size )       \
-                static char box##__buf[limit * size]; \
+#define         static_BOX( box, limit, size )           \
+                static char box##__buf[(limit) * (size)]; \
                 static box_t box[] = { _BOX_INIT( limit, size, box##__buf ) }
 
 /**

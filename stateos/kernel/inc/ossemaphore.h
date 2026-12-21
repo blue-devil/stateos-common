@@ -84,7 +84,7 @@ typedef struct __sem sem_id [];
  *
  ******************************************************************************/
 
-#define               _SEM_INIT( _init, _limit ) { _OBJ_INIT(), _init < _limit ? _init : _limit, _limit }
+#define               _SEM_INIT( _init, _limit ) { _OBJ_INIT(), (_init) < (_limit) ? (_init) : (_limit), _limit }
 
 /******************************************************************************
  *
