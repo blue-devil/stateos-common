@@ -283,7 +283,9 @@ int tsk_resume( tsk_t *tsk )
 	{
 		if (tsk->hdr.id == ID_READY && tsk->delay == INFINITE)
 		{
-			core_tsk_wakeup(tsk, E_FAILURE); // the blocking function must not report success
+			// a suspended task may have been woken up before the suspension: keep its event value
+			// a task blocked on an object: the blocking function must not report success
+			core_tsk_wakeup(tsk, tsk->guard == &tsk->obj.queue ? tsk->event : E_FAILURE);
 			result = E_SUCCESS;
 		}
 	}
