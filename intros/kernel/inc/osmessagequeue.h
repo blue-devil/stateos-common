@@ -97,7 +97,7 @@ typedef struct __msg msg_id [];
  ******************************************************************************/
 
 #define               _MSG_INIT( _limit, _size, _data ) \
-                    { _OBJ_INIT(), 0, _limit * MSG_SIZE(_size), MSG_SIZE(_size), 0, 0, _data }
+                    { _OBJ_INIT(), 0, (_limit) * MSG_SIZE(_size), MSG_SIZE(_size), 0, 0, _data }
 
 /******************************************************************************
  *
@@ -116,7 +116,7 @@ typedef struct __msg msg_id [];
  ******************************************************************************/
 
 #ifndef __cplusplus
-#define               _MSG_DATA( _limit, _size ) (char[_limit * MSG_SIZE(_size)]){ 0 }
+#define               _MSG_DATA( _limit, _size ) (char[(_limit) * MSG_SIZE(_size)]){ 0 }
 #endif
 
 /**
@@ -128,7 +128,7 @@ typedef struct __msg msg_id [];
  */
 
 #define             OS_MSG_BUFFER( buf, limit, size ) \
-                       char buf[limit * MSG_SIZE(size)]
+                       char buf[(limit) * MSG_SIZE(size)]
 
 /**
  * @brief   define and initialize a message queue object
@@ -138,13 +138,13 @@ typedef struct __msg msg_id [];
  * @param   size       max size of a single message (in bytes)
  */
 
-#define             OS_MSG( msg, limit, size )                 \
-                static char msg##__buf[limit * MSG_SIZE(size)]; \
+#define             OS_MSG( msg, limit, size )                   \
+                static char msg##__buf[(limit) * MSG_SIZE(size)]; \
                        msg_t msg[] = { _MSG_INIT( limit, size, msg##__buf ) }
 
 /** static alias of OS_MSG() */
-#define         static_MSG( msg, limit, size )                 \
-                static char msg##__buf[limit * MSG_SIZE(size)]; \
+#define         static_MSG( msg, limit, size )                   \
+                static char msg##__buf[(limit) * MSG_SIZE(size)]; \
                 static msg_t msg[] = { _MSG_INIT( limit, size, msg##__buf ) }
 
 /**
