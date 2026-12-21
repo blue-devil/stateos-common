@@ -84,15 +84,38 @@ bool priv_tmr_expired( tmr_t *tmr )
 
 /* -------------------------------------------------------------------------- */
 
+// time left to the end of the countdown at the time 'now' (0: finished, INFINITE: counting indefinitely)
+static
+cnt_t priv_tmr_left( tmr_t *tmr, cnt_t now )
+{
+	cnt_t elapsed = (cnt_t)(now - tmr->start);
+
+	if (tmr->delay == INFINITE)
+		return INFINITE;
+
+	return tmr->delay > elapsed ? (cnt_t)(tmr->delay - elapsed) : 0;
+}
+
+/* -------------------------------------------------------------------------- */
+
 static
 void priv_tmr_insert( tmr_t *tmr )
 {
 	tmr_t *prv;
 	tmr_t *nxt = &WAIT;
+	cnt_t  now;
+	cnt_t  left;
 
 	if (tmr->delay != INFINITE)
+	{
+		// the queue is ordered by the time left to the end of the countdown, all measured at the same time
+		// (the end times relative to the start of the next timer wrapped when its elapsed time and the delay
+		// exceeded the counter range, so a timer could be queued behind the timers that end later)
+		now  = core_sys_time();
+		left = priv_tmr_left(tmr, now);
 		do nxt = nxt->hdr.next;
-		while (nxt->delay < (cnt_t)(tmr->start + tmr->delay - nxt->start)); // cnt_t may be promoted to int
+		while (priv_tmr_left(nxt, now) < left);
+	}
 
 	tmr->hdr.id = ID_TIMER;
 
