@@ -31,6 +31,10 @@
 
 #include "oskernel.h"
 
+#ifndef __SDCCCALL
+#define __SDCCCALL 0 // before sdcc 4.2: all arguments on the stack
+#endif
+
 /* -------------------------------------------------------------------------- */
 
 void *_get_SP( void ) __naked
@@ -74,11 +78,13 @@ void _set_CC( lck_t cc ) __naked
 
 	__asm
 
+#if __SDCCCALL == 0
 #ifdef __SDCC_MODEL_LARGE
 	ld     a, (4, sp)
 #else
 	ld     a, (3, sp)
 #endif
+#endif // sdcccall(1): cc in a
 	push   a
 	pop    cc
 #ifdef __SDCC_MODEL_LARGE
