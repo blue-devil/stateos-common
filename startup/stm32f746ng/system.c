@@ -61,6 +61,15 @@ void SystemInit( void )
 #endif//PLL_SOURCE_HSI
 	RCC->CR |= RCC_CR_PLLON;
 	while ((RCC->CR & RCC_CR_PLLRDY) != RCC_CR_PLLRDY);
+#if     CPU_FREQ > 180
+	// over-drive mode is required above 180 MHz
+	RCC->APB1ENR |= RCC_APB1ENR_PWREN;
+	(void) RCC->APB1ENR; // delay after the peripheral clock enabling
+	PWR->CR1 |= PWR_CR1_ODEN;
+	while ((PWR->CSR1 & PWR_CSR1_ODRDY) != PWR_CSR1_ODRDY);
+	PWR->CR1 |= PWR_CR1_ODSWEN;
+	while ((PWR->CSR1 & PWR_CSR1_ODSWRDY) != PWR_CSR1_ODSWRDY);
+#endif
 
 	RCC->CFGR = RCC_CFGR_HPRE_DIV1 | RCC_CFGR_PPRE1_DIV4 | RCC_CFGR_PPRE2_DIV2 | RCC_CFGR_SW_PLL;
 	while ((RCC->CFGR & RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL);
