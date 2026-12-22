@@ -36,6 +36,16 @@
 
 void port_ctx_switchNow( void )
 {
+	// the context has the layout of the interrupt frame: pc (as a far pointer), y, x, a, cc
+	if (sizeof(fun_t *) < 3) // near functions: call saved pc as a near pointer
+	_asm("push  #0");
+	_asm("pushw y""\n""pushw x""\n""push  a""\n""push  cc""\n""sim");
+	_asm("sub   sp, #10"); // c_lreg, c_y, c_x: not preserved by a called function, only their place in the context
+#if HW_TIMER_SIZE // tick-less mode: nano has no timer interrupt, the timers are checked at every switch
+	core_tmr_handler();
+#endif
+	_set_SP(core_tsk_switch(_get_SP()));
+	_asm("addw  sp, #10""\n""iret"); // iret restores cc (the lock) of the next task
 }
 
 /* -------------------------------------------------------------------------- */

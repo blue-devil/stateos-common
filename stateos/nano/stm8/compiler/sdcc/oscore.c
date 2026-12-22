@@ -31,6 +31,10 @@
 
 #include "oskernel.h"
 
+#ifndef __SDCCCALL
+#define __SDCCCALL 0 // before sdcc 4.2: all arguments on the stack
+#endif
+
 /* -------------------------------------------------------------------------- */
 
 void *_get_SP( void ) __naked
@@ -61,9 +65,13 @@ void _set_SP( void *sp ) __naked
 	pop    a
 #endif
 	popw   y
+#if __SDCCCALL == 0
 	popw   x
 	ldw    sp, x
 	pushw  x
+#else // sdcccall(1): sp in x
+	ldw    sp, x
+#endif
 	pushw  y
 #ifdef __SDCC_MODEL_LARGE
 	push   a
@@ -100,11 +108,13 @@ void _set_CC( lck_t cc ) __naked
 
 	__asm
 
+#if __SDCCCALL == 0
 #ifdef __SDCC_MODEL_LARGE
 	ld     a, (4, sp)
 #else
 	ld     a, (3, sp)
 #endif
+#endif // sdcccall(1): cc in a
 	push   a
 	pop    cc
 #ifdef __SDCC_MODEL_LARGE
@@ -119,8 +129,42 @@ void _set_CC( lck_t cc ) __naked
 /* -------------------------------------------------------------------------- */
 // force yield system control to the next process now
 
-void port_ctx_switchNow( void )
+void port_ctx_switchNow( void ) __naked
 {
+	__asm
+
+	; the context has the layout of the interrupt frame: pc (as a far pointer), y, x, a, cc
+#ifndef __SDCC_MODEL_LARGE
+	push   #0
+#endif
+	pushw  y
+	pushw  x
+	push   a
+	push   cc
+	sim
+#if HW_TIMER_SIZE // tick-less mode: nano has no timer interrupt, the timers are checked at every switch
+#ifdef __SDCC_MODEL_LARGE
+	callf  _core_tmr_handler
+#else
+	call   _core_tmr_handler
+#endif
+#endif
+	ldw    x, sp
+#if __SDCCCALL == 0
+	pushw  x
+#endif
+#ifdef __SDCC_MODEL_LARGE
+	callf  _core_tsk_switch
+#else
+	call   _core_tsk_switch
+#endif
+#if __SDCCCALL == 0
+	addw   sp, #2
+#endif
+	ldw    sp, x
+	iret                           ; restores cc (the lock) of the next task
+
+	__endasm;
 }
 
 /* -------------------------------------------------------------------------- */

@@ -89,7 +89,7 @@ struct __ctx
 {
 	char     dummy; // sp is a pointer to the first free byte on the stack
 	// context saved by the software
-	char     r[8];  // virtual registers: l0, l1
+	char     r[8];  // virtual registers: ?b8 - ?b15
 	// context saved by the hardware
 	char     cc;
 	char     a;
