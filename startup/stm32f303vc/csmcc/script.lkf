@@ -2,7 +2,7 @@
 # file     stm32f3xx.lkf
 # author   Rajmund Szymanski
 # date     11.12.2019
-# brief    Link command file for STM32F303VC device with 256KB FLASH and 48KB RAM
+# brief    Link command file for STM32F303VC device with 256KB FLASH and 40KB RAM
 #***********************************************************
 
 +def __ROM_start=0x08000000
@@ -14,8 +14,8 @@
 +def __CCM_end=0x10002000
 
 +def __RAM_start=0x20000000
-+def __RAM_size=0x0000C000
-+def __RAM_end=0x2000C000
++def __RAM_size=0x0000A000
++def __RAM_end=0x2000A000
 
 # segment vectors:
 +seg .vectors -b __ROM_start -m __ROM_size -n .vectors -k

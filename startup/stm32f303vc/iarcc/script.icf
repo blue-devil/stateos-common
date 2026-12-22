@@ -2,7 +2,7 @@
 @file     stm32f3xx.icf
 @author   Rajmund Szymanski
 @date     11.12.2019
-@brief    Linker script for STM32F303VC device with 256KB FLASH and 48KB RAM
+@brief    Linker script for STM32F303VC device with 256KB FLASH and 40KB RAM
 *******************************************************************************/
 
 define symbol __ROM_start__ = 0x08000000;
@@ -14,7 +14,7 @@ define symbol __CCM_size__  = 8K; // 0x00002000
 define symbol __CCM_end__   = __CCM_start__+__CCM_size__;
 
 define symbol __RAM_start__ = 0x20000000;
-define symbol __RAM_size__  = 48K; // 0x0000C000
+define symbol __RAM_size__  = 40K; // 0x0000A000
 define symbol __RAM_end__   = __RAM_start__+__RAM_size__;
 
 define memory MEM with size = 4G;

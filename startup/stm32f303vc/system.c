@@ -32,11 +32,15 @@
 #define LATENCY  ((100*CPU_FREQ+VDD/2)/VDD)
 
 #ifdef  PLL_SOURCE_HSI
-#define PLLSRC (HSI_FREQ)
+#define PLLSRC (HSI_FREQ/2)
 #else
 #define PLLSRC (HSE_FREQ)
 #endif
-#define PLLMUL (CPU_FREQ/(PLLSRC/2))
+#define PLLMUL (CPU_FREQ/PLLSRC)
+
+#if     PLLMUL < 2 || PLLMUL > 16
+#error  PLL multiplier out of range (x2..x16): HSI/2 gives at most 64 MHz
+#endif
 
 /* -------------------------------------------------------------------------- */
 
@@ -55,7 +59,7 @@ void SystemInit( void )
 #endif//PLL_SOURCE_HSE_BYPASS
 	while ((RCC->CR & RCC_CR_HSERDY) != RCC_CR_HSERDY);
 
-	RCC->CFGR = RCC_CFGR_PLLSRC_HSE_PREDIV | RCC_CFGR_PLLXTPRE_HSE_PREDIV_DIV2 | ((PLLMUL-2)<<18);
+	RCC->CFGR = RCC_CFGR_PLLSRC_HSE_PREDIV | RCC_CFGR_PLLXTPRE_HSE_PREDIV_DIV1 | ((PLLMUL-2)<<18);
 #endif//PLL_SOURCE_HSI
 	RCC->CR |= RCC_CR_PLLON;
 	while ((RCC->CR & RCC_CR_PLLRDY) != RCC_CR_PLLRDY);

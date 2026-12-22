@@ -2,7 +2,7 @@
 @file     stm32f3xx.sct
 @author   Rajmund Szymanski
 @date     11.12.2019
-@brief    Scatter file for STM32F303VC device with 256KB FLASH and 48KB RAM
+@brief    Scatter file for STM32F303VC device with 256KB FLASH and 40KB RAM
 *******************************************************************************/
 
 FLASH 0x08000000 0x00040000
@@ -19,7 +19,7 @@ FLASH 0x08000000 0x00040000
 		.ANY(.ccm)
 	}
 
-	STACK 0x20000000 UNINIT NOCOMPRESS 0x0000C000
+	STACK 0x20000000 UNINIT NOCOMPRESS 0x0000A000
 	{
 		.ANY(.stack)
 	}

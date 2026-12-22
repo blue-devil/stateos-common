@@ -15,7 +15,7 @@
 	#define   __main_stack_size (((main_stack_size)+7)&(~7))
 	#define   __proc_stack_size (((proc_stack_size)+7)&(~7))
 
-	#define   __RAM_end            0x2000C000
+	#define   __RAM_end            0x2000A000
 
 	.syntax     unified
 	.arch       armv7e-m

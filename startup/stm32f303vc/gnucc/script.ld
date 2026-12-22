@@ -3,7 +3,7 @@
    @file    script.ld
    @author  Rajmund Szymanski
    @date    06.03.2023
-   @brief   Linker script for STM32F303VC device with 256KB FLASH and 48KB RAM
+   @brief   Linker script for STM32F303VC device with 256KB FLASH and 40KB RAM
 
  ******************************************************************************
 
@@ -27,7 +27,7 @@ MEMORY
 {
 	ROM : ORIGIN = 0x08000000, LENGTH = 256k
 	CCM : ORIGIN = 0x10000000, LENGTH =   8k
-	RAM : ORIGIN = 0x20000000, LENGTH =  48k
+	RAM : ORIGIN = 0x20000000, LENGTH =  40k
 }
 
 __ROM_start = ORIGIN(ROM);
