@@ -817,7 +817,7 @@ void *core_tsk_switch( void *sp )
 
 	assert_ctx_integrity(System.cur, sp);
 
-	port_set_lock();
+	sys_lock();
 	{
 		cur = System.cur;
 		cur->sp = sp;
@@ -834,7 +834,7 @@ void *core_tsk_switch( void *sp )
 	//	port_mpu_enable();
 		#endif
 	}
-	port_clr_lock();
+	sys_unlock();                    // restores the interrupt state: STM8 and AVR switch the stack in the interrupt handler after the return
 
 	assert_ctx_integrity(System.cur, sp);
 
