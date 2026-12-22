@@ -166,6 +166,18 @@ INTERRUPT_HANDLER(TIM3_UPD_OVF_BRK_IRQHandler, 15)
 
 #endif
 
+#if defined(__CSMC__)
+@svlreg
+#endif
+INTERRUPT_HANDLER(TIM3_CAP_COM_IRQHandler, 16)
+{
+//	if (TIM3->SR1 & TIM3_SR1_CC2IF)
+	{
+		TIM3->SR1 = (uint8_t) ~TIM3_SR1_CC2IF;
+		core_tmr_handler();
+	}
+}
+
 /******************************************************************************
  End of the handler
 *******************************************************************************/

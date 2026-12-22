@@ -166,6 +166,15 @@ ISR( TCA0_OVF_vect )
 
 #endif
 
+ISR( TCA0_CMP2_vect )
+{
+//	if (TCA0.SINGLE.INTFLAGS & TCA_SINGLE_CMP2_bm)
+	{
+		TCA0.SINGLE.INTFLAGS = TCA_SINGLE_CMP2_bm;
+		core_tmr_handler();
+	}
+}
+
 /******************************************************************************
  End of the handler
 *******************************************************************************/

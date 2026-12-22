@@ -55,9 +55,6 @@ void port_ctx_switchNow( void )
 		"push  0x09      \n"
 		"push  0x08      \n"
 	);
-#if HW_TIMER_SIZE // tick-less mode: nano has no timer interrupt, the timers are checked at every switch
-	core_tmr_handler();
-#endif
 	_set_SP(core_tsk_switch(_get_SP()));
 	__asm(
 		"pop   0x08      \n"

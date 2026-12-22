@@ -142,13 +142,6 @@ void port_ctx_switchNow( void ) __naked
 	push   a
 	push   cc
 	sim
-#if HW_TIMER_SIZE // tick-less mode: nano has no timer interrupt, the timers are checked at every switch
-#ifdef __SDCC_MODEL_LARGE
-	callf  _core_tmr_handler
-#else
-	call   _core_tmr_handler
-#endif
-#endif
 	ldw    x, sp
 #if __SDCCCALL == 0
 	pushw  x

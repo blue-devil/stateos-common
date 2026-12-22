@@ -77,9 +77,6 @@ void port_ctx_switchNow( void )
 #endif
 	);
 
-#if HW_TIMER_SIZE
-	core_tmr_handler();
-#endif
 	port_set_sp(core_tsk_switch(port_get_sp()));
 
 	asm volatile

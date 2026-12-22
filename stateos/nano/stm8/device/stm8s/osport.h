@@ -114,6 +114,13 @@ void port_ctx_reset( void )
 __STATIC_INLINE
 void port_tmr_stop( void )
 {
+#if HW_TIMER_SIZE
+	#if HW_TIMER_SIZE < OS_TIMER_SIZE
+	TIM3->IER = TIM3_IER_UIE;
+	#else
+	TIM3->IER = 0;
+	#endif
+#endif
 }
 
 /* -------------------------------------------------------------------------- */
@@ -122,7 +129,17 @@ void port_tmr_stop( void )
 __STATIC_INLINE
 void port_tmr_start( uint16_t timeout )
 {
+#if HW_TIMER_SIZE
+	TIM3->CCR2H = (uint8_t)(timeout >> 8);
+	TIM3->CCR2L = (uint8_t)(timeout);
+	#if HW_TIMER_SIZE < OS_TIMER_SIZE
+	TIM3->IER = TIM3_IER_CC2IE | TIM3_IER_UIE;
+	#else
+	TIM3->IER = TIM3_IER_CC2IE;
+	#endif
+#else
 	(void) timeout;
+#endif
 }
 
 /* -------------------------------------------------------------------------- */
@@ -131,12 +148,23 @@ void port_tmr_start( uint16_t timeout )
 __STATIC_INLINE
 void port_tmr_force( void )
 {
+#if HW_TIMER_SIZE
+	#if HW_TIMER_SIZE < OS_TIMER_SIZE
+	TIM3->IER = TIM3_IER_CC2IE | TIM3_IER_UIE;
+	#else
+	TIM3->IER = TIM3_IER_CC2IE;
+	#endif
+	TIM3->EGR = TIM3_EGR_CC2G;
+#endif
 }
 
 /* -------------------------------------------------------------------------- */
 
 #if HW_TIMER_SIZE < OS_TIMER_SIZE
 INTERRUPT_HANDLER(TIM3_UPD_OVF_BRK_IRQHandler, 15);
+#endif
+#if HW_TIMER_SIZE
+INTERRUPT_HANDLER(TIM3_CAP_COM_IRQHandler,     16);
 #endif
 
 /* -------------------------------------------------------------------------- */
