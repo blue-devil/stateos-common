@@ -65,7 +65,9 @@ void port_sys_init( void )
 	TIM3->CCR1H = 0xFF;
 	TIM3->CCR1L = 0xFF;
 	TIM3->IER   = TIM3_IER_CC1IE | TIM3_IER_UIE;
-	TIM3->CR1   = TIM3_CR1_CEN;
+	TIM3->CR1   = TIM3_CR1_URS; // the update event of UG does not set UIF
+	TIM3->EGR   = TIM3_EGR_UG;  // loads the prescaler (PSCR is buffered)
+	TIM3->CR1   = TIM3_CR1_URS | TIM3_CR1_CEN;
 
 /******************************************************************************
  End of configuration
@@ -87,6 +89,8 @@ void port_sys_init( void )
 	#define  PSC_ CNT_((CPU_FREQUENCY)/(OS_FREQUENCY)-1)
 	#if      PSC_ < 0
 	#error Incorrect CPU_FREQUENCY / OS_FREQUENCY value!
+	#elif    ((OS_FREQUENCY)<<PSC_) != (CPU_FREQUENCY)
+	#error Incorrect CPU_FREQUENCY / OS_FREQUENCY value! (tick-less mode: it must be a power of 2)
 	#endif
 
 /******************************************************************************
@@ -106,7 +110,9 @@ void port_sys_init( void )
 	#else
 	TIM3->IER   = TIM3_IER_CC1IE;
 	#endif
-	TIM3->CR1   = TIM3_CR1_CEN;
+	TIM3->CR1   = TIM3_CR1_URS; // the update event of UG does not set UIF
+	TIM3->EGR   = TIM3_EGR_UG;  // loads the prescaler (PSCR is buffered)
+	TIM3->CR1   = TIM3_CR1_URS | TIM3_CR1_CEN;
 
 /******************************************************************************
  End of configuration
@@ -227,11 +233,13 @@ cnt_t port_sys_time( void )
 	uint16_t tck;
 
 	cnt = System.cnt;
-	tck = ((uint16_t)TIM3->CNTRH << 8) | TIM3->CNTRL;
+	tck = TIM3->CNTRH;                    // CNTRH first: reading it latches CNTRL
+	tck = (tck << 8) | TIM3->CNTRL;
 
 	if (TIM3->SR1 & TIM3_SR1_UIF)
 	{
-		tck = ((uint16_t)TIM3->CNTRH << 8) | TIM3->CNTRL;
+		tck = TIM3->CNTRH;
+		tck = (tck << 8) | TIM3->CNTRL;
 		cnt += (cnt_t)(1) << (HW_TIMER_SIZE);
 	}
 

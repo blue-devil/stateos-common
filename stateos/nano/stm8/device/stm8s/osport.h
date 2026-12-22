@@ -86,7 +86,8 @@ extern "C" {
 __STATIC_INLINE
 uint16_t port_sys_time( void )
 {
-	return ((uint16_t)TIM3->CNTRH << 8) | TIM3->CNTRL;
+	uint16_t cnt = TIM3->CNTRH;           // CNTRH first: reading it latches CNTRL
+	return (cnt << 8) | TIM3->CNTRL;
 }
 
 #endif

@@ -88,7 +88,8 @@ extern "C" {
 __STATIC_INLINE
 uint16_t port_sys_time( void )
 {
-	return ((uint16_t)TIM3->CNTRH << 8) | TIM3->CNTRL;
+	uint16_t cnt = TIM3->CNTRH;           // CNTRH first: reading it latches CNTRL
+	return (cnt << 8) | TIM3->CNTRL;
 }
 
 #endif
@@ -110,7 +111,8 @@ void port_ctx_reset( void )
 {
 #if HW_TIMER_SIZE
 	#if OS_ROBIN
-	uint16_t timeout = (((uint16_t)TIM3->CNTRH << 8) | TIM3->CNTRL) + (OS_FREQUENCY) / (OS_ROBIN);
+	uint16_t timeout = TIM3->CNTRH;       // CNTRH first: reading it latches CNTRL
+	timeout = ((timeout << 8) | TIM3->CNTRL) + (OS_FREQUENCY) / (OS_ROBIN);
 	TIM3->CCR1H = (uint8_t)(timeout >> 8);
 	TIM3->CCR1L = (uint8_t)(timeout);
 	#else
