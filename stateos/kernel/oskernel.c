@@ -819,10 +819,6 @@ void *core_tsk_switch( void *sp )
 
 	port_set_lock();
 	{
-		#if OS_ROBIN == 0
-		core_ctx_reset();            // cooperative mode: at every switch (STM8 keeps its context switch compare away)
-		#endif
-
 		cur = System.cur;
 		cur->sp = sp;
 

@@ -81,8 +81,6 @@ void port_sys_init( void )
 	#else
 	#define  CCR_     ((OS_FREQUENCY)/(OS_ROBIN))
 	#endif
-	#else
-	#define  CCR_       UINT16_MAX
 	#endif
 
 	#define  CNT_(X)  ((X)>>0?(X)>>1?(X)>>2?(X)>>3?(X)>>4?(X)>>5?(X)>>6?(X)>>7?(X)>>8?(X)>>9?-1:9:8:7:6:5:4:3:2:1:0)
@@ -103,8 +101,12 @@ void port_sys_init( void )
 	TIM3->ARRH  = (uint8_t)(CNT_MAX >> 8);
 	TIM3->ARRL  = (uint8_t)(CNT_MAX);
 	#endif
+	#if OS_ROBIN
 	TIM3->CCR1H = (uint8_t)(CCR_ >> 8);
 	TIM3->CCR1L = (uint8_t)(CCR_);
+	#else
+	TIM3->CCMR1 = 0x01; // CC1S = 01: channel 1 as input, the context switch only by CC1G (no compare match)
+	#endif
 	#if HW_TIMER_SIZE < OS_TIMER_SIZE
 	TIM3->IER   = TIM3_IER_CC1IE | TIM3_IER_UIE;
 	#else

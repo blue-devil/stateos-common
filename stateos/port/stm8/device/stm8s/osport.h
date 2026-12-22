@@ -115,9 +115,6 @@ void port_ctx_reset( void )
 	timeout = ((timeout << 8) | TIM3->CNTRL) + (OS_FREQUENCY) / (OS_ROBIN);
 	TIM3->CCR1H = (uint8_t)(timeout >> 8);
 	TIM3->CCR1L = (uint8_t)(timeout);
-	#else
-	TIM3->CCR1H = TIM3->CNTRH;
-	TIM3->CCR1L = TIM3->CNTRL;
 	#endif
 #endif
 }
