@@ -44,7 +44,7 @@ __asm void PendSV_Handler( void )
 	lsrs  r3,    r3, # 3
 	bcs  %f1
 	mov   r0,    sp
-	sub   sp,  # 36
+	sub   sp,  # 40
 1	subs  r0,  # 36
 	stm   r0!, { r4  - r7 }
 	mov   r3,    r8
@@ -93,12 +93,12 @@ __asm void PendSV_Handler( void )
 	mrsne r0,    PSP
 	moveq r0,    sp
 #if __FPU_USED
-	subeq sp,  # 100
+	subeq sp,  # 104
 	tst   lr,  # 16                     ; fpu used?
 	it    eq
  vstmdbeq r0!, { s16 - s31 }
 #else
-	subeq sp,  # 36
+	subeq sp,  # 40
 #endif
 	stmdb r0!, { r4  - r11, lr }
 
