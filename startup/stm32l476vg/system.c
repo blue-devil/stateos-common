@@ -32,7 +32,7 @@
 #define CPU_FREQ    80 /* MHz */
 #define VDD       3000 /* mV  */
 
-#define LATENCY  ((100*CPU_FREQ+VDD/2)/VDD)
+#define LATENCY  ((CPU_FREQ-1)/16) // voltage range 1: up to 16 MHz per wait state
 
 #if     defined (PLL_SOURCE_MSI)
 #define PLL_M (MSI_FREQ/4)
@@ -41,10 +41,8 @@
 #else
 #define PLL_M (HSE_FREQ/4)
 #endif
-#define PLL_N (CPU_FREQ)
-#define PLL_P (2)
-#define PLL_Q (PLL_N/USB_FREQ)
-#define PLL_R (4)
+#define PLL_R (2)
+#define PLL_N (CPU_FREQ*PLL_R/4) // VCO input 4 MHz, VCO output CPU_FREQ*PLL_R
 
 /* -------------------------------------------------------------------------- */
 
@@ -57,7 +55,7 @@ void SystemInit( void )
 	RCC->CR |= RCC_CR_HSION;
 	while ((RCC->CR & RCC_CR_HSIRDY) == 0);
 
-	RCC->PLLCFGR = (PLL_M<<0) | (PLL_N<<6) | (((PLL_P>>1)-1)<<16) | RCC_PLLCFGR_PLLSRC_HSI | (PLL_Q<<24);
+	RCC->PLLCFGR = ((PLL_M-1)<<RCC_PLLCFGR_PLLM_Pos) | (PLL_N<<RCC_PLLCFGR_PLLN_Pos) | (((PLL_R>>1)-1)<<RCC_PLLCFGR_PLLR_Pos) | RCC_PLLCFGR_PLLREN | RCC_PLLCFGR_PLLSRC_HSI;
 #else
 #ifdef  PLL_SOURCE_HSE_BYPASS
 	RCC->CR |= RCC_CR_HSEON | RCC_CR_HSEBYP;
@@ -66,7 +64,7 @@ void SystemInit( void )
 #endif//PLL_SOURCE_HSE_BYPASS
 	while ((RCC->CR & RCC_CR_HSERDY) == 0);
 
-	RCC->PLLCFGR = (PLL_M<<0) | (PLL_N<<6) | (((PLL_P>>1)-1)<<16) | RCC_PLLCFGR_PLLSRC_HSE | (PLL_Q<<24);
+	RCC->PLLCFGR = ((PLL_M-1)<<RCC_PLLCFGR_PLLM_Pos) | (PLL_N<<RCC_PLLCFGR_PLLN_Pos) | (((PLL_R>>1)-1)<<RCC_PLLCFGR_PLLR_Pos) | RCC_PLLCFGR_PLLREN | RCC_PLLCFGR_PLLSRC_HSE;
 #endif//PLL_SOURCE_HSI
 	RCC->CR |= RCC_CR_PLLON;
 	while ((RCC->CR & RCC_CR_PLLRDY) == 0);
