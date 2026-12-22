@@ -147,3 +147,16 @@ void core_tsk_flip( void *sp )
 }
 
 /* -------------------------------------------------------------------------- */
+
+// without a process stack (proc_stack_size 0) the startup code runs main on msp from MAIN_TOP (== __initial_msp)
+// and the handlers use msp below it: the main task started again must return to msp, not to psp at the same place
+
+extern char __initial_msp[]; // symbol of the startup code
+
+void port_ctx_main( ctx_t *ctx )
+{
+	if ((uintptr_t) MAIN_TOP == (uintptr_t) __initial_msp)
+		ctx->swx.lr = 0xFFFFFFF9; // EXC_RETURN: return from msp
+}
+
+/* -------------------------------------------------------------------------- */

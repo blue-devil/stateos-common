@@ -341,6 +341,10 @@ void core_ctx_init( tsk_t *tsk )
 	#else
 	port_ctx_init(tsk->sp, core_tsk_loop);
 	#endif
+	#ifdef port_ctx_main
+	if (tsk == &MAIN)
+		port_ctx_main(tsk->sp); // the main task started again runs on the stack given by the startup code
+	#endif
 }
 
 /* -------------------------------------------------------------------------- */

@@ -143,6 +143,13 @@ void port_ctx_init( ctx_t *ctx, fun_t *pc )
 }
 
 /* -------------------------------------------------------------------------- */
+// init context of the main task started again (called after port_ctx_init)
+// without a process stack the startup code runs main on msp: the new context returns to msp
+
+void port_ctx_main( ctx_t *ctx );
+#define port_ctx_main port_ctx_main
+
+/* -------------------------------------------------------------------------- */
 // is procedure inside ISR?
 
 __STATIC_INLINE
