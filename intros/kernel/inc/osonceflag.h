@@ -192,7 +192,7 @@ struct OnceFlag
 	OnceFlag& operator=( const OnceFlag& ) = delete;
 
 #if __cplusplus >= 201402L
-	/// call _fun(_args...) once, like std::call_once (one_call())
+	/// call _fun(_args...) once, like std::call_once (one_call()); a member pointer with an object (INVOKE) since C++17
 	template<typename Callable, typename... Args>
 	void call( Callable&& _fun, Args&&... _args )
 	{
@@ -202,7 +202,7 @@ struct OnceFlag
 	#else
 		{ CriticalSection cri; flag = flg_; flg_ = _ONE_DONE(); }
 	#endif
-		if (flag == _ONE_INIT()) _fun(std::forward<Args>(_args)...);
+		if (flag == _ONE_INIT()) invoke_(std::forward<Callable>(_fun), std::forward<Args>(_args)...);
 	}
 #else
 	void call( fun_t *_fun )
@@ -212,6 +212,19 @@ struct OnceFlag
 #endif
 
 	private:
+
+#if __cplusplus >= 201402L
+	template<typename Callable, typename... Args>
+	static void invoke_( Callable&& _fun, Args&&... _args )
+	{
+	#if __cpp_lib_invoke
+		std::invoke(std::forward<Callable>(_fun), std::forward<Args>(_args)...); // INVOKE, as std::call_once: also a member pointer with an object
+	#else
+		_fun(std::forward<Args>(_args)...);
+	#endif
+	}
+#endif
+
 	one_t flg_;
 };
 
