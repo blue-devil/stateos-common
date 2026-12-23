@@ -252,7 +252,7 @@ struct OnceFlag
 	OnceFlag& operator=( const OnceFlag& ) = delete;
 
 #if __cplusplus >= 201402L
-	/// call _fun(_args...) once, like std::call_once (one_call())
+	/// call _fun(_args...) once, like std::call_once (one_call()); a member pointer with an object (INVOKE) since C++17
 	template<typename Callable, typename... Args>
 	void call( Callable&& _fun, Args&&... _args )
 	{
@@ -261,7 +261,7 @@ struct OnceFlag
 	#if __cpp_exceptions
 			try
 			{
-				_fun(std::forward<Args>(_args)...);
+				invoke_(std::forward<Callable>(_fun), std::forward<Args>(_args)...);
 			}
 			catch (...)
 			{
@@ -269,7 +269,7 @@ struct OnceFlag
 				throw;
 			}
 	#else
-			_fun(std::forward<Args>(_args)...);
+			invoke_(std::forward<Callable>(_fun), std::forward<Args>(_args)...);
 	#endif
 			core_one_leave(&flg_, _ONE_DONE());
 		}
@@ -282,6 +282,19 @@ struct OnceFlag
 #endif
 
 	private:
+
+#if __cplusplus >= 201402L
+	template<typename Callable, typename... Args>
+	static void invoke_( Callable&& _fun, Args&&... _args )
+	{
+	#if __cpp_lib_invoke
+		std::invoke(std::forward<Callable>(_fun), std::forward<Args>(_args)...); // INVOKE, as std::call_once: also a member pointer with an object
+	#else
+		_fun(std::forward<Args>(_args)...);
+	#endif
+	}
+#endif
+
 	one_t flg_;
 };
 
