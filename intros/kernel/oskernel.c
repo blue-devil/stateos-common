@@ -243,6 +243,12 @@ int core_tsk_waitNext( tsk_t **que, cnt_t delay )
 
 	assert_tsk_context();
 
+	if (que != &cur->obj.queue && (cnt_t)(core_sys_time() - cur->start + 1) > delay) // tsk_sleep* gives up the processor anyway
+	{
+		cur->start += delay; // the time point has passed (as in priv_tmr_expired): no waiting, the delay of a running task stays 0
+		return E_TIMEOUT;
+	}
+
 	cur->delay = delay;
 
 	return core_tsk_wait(que, cur);

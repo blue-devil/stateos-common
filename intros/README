@@ -115,6 +115,7 @@ Features:
 - *_waitFor and *_waitUntil with IMMEDIATE (or a past time point) called in a timer callback, where the current object is the timer, wrote the start and the delay of the timer, so a periodic timer stopped after the first call (x86: 1 call in 50 ticks instead of 50) and in DEBUG the assertion of the task context failed, although the documentation does not forbid it; a poll returns E_TIMEOUT before it touches the current object, as *_take
 - tmr_waitNext with IMMEDIATE gave up the processor (core_tsk_waitNext did not check IMMEDIATE), so other tasks ran during the call and it could return E_SUCCESS, while the description says: don't wait for the timer finishes countdown; it returns E_TIMEOUT at once, as tmr_waitFor with IMMEDIATE
 - x86 port (Windows): osport.c includes <windows.h>, which defines INFINITE as 0xFFFFFFFF, and osbase.h keeps an existing definition, so in this file INFINITE was not CNT_MAX (OS_TIMER_SIZE 16: -Woverflow in tsk_sleep of ostask.h; OS_TIMER_SIZE 64: 0xFFFFFFFF), without effect at run time, as the file does not use INFINITE; osport.c undefines INFINITE after <windows.h>
+- tmr_waitNext with a time point that has passed (the end of the previous countdown plus the delay) gave up the processor before it returned E_TIMEOUT, so other tasks ran during the call, and a timer which was due, but not processed yet, gave E_SUCCESS; it returns E_TIMEOUT at once and moves the start by the delay, as in StateOS (tsk_sleepNext still gives up the processor)
 ---------
 5.1
 - updated os version
