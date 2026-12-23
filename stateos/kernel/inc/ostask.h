@@ -822,7 +822,8 @@ int tsk_suspend( tsk_t *tsk );
 /**
  * @brief   resume execution of given suspended task
  *
- *          only suspended or indefinitely blocked tasks can be resumed
+ *          only tasks delayed indefinitely (tsk_suspend, tsk_sleep) can be resumed
+ *          a task blocked on an object (e.g. sem_wait with INFINITE) cannot be resumed
  *
  * @param   tsk        pointer to suspended task object
  *
