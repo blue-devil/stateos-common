@@ -60,7 +60,7 @@ _GLIBCXX_BEGIN_NAMESPACE_VERSION
     max() noexcept
     { return __PTRDIFF_MAX__; }
 
-    explicit
+    constexpr explicit
     barrier(ptrdiff_t __count, _CompletionF __completion = _CompletionF())
     : _M_phase(0), _M_expected(__count), _M_completion(std::move(__completion)), _M_barrier(__count), _M_wait(nullptr)
 	{ assert(__count >= 0 && __count <= max()); }
@@ -89,7 +89,7 @@ _GLIBCXX_BEGIN_NAMESPACE_VERSION
     }
 
     void
-    wait(arrival_token __phase) noexcept
+    wait(arrival_token __phase) const noexcept
     {
       critical_section cs;
       if (__phase == _M_phase)
@@ -114,7 +114,7 @@ _GLIBCXX_BEGIN_NAMESPACE_VERSION
     _CompletionF  _M_completion;
     ptrdiff_t     _M_expected;
     ptrdiff_t     _M_barrier;
-    tsk_t        *_M_wait;
+    mutable tsk_t *_M_wait; // const wait() blocks on the queue of the waiting tasks
   };
 
 _GLIBCXX_END_NAMESPACE_VERSION

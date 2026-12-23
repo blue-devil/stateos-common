@@ -48,7 +48,7 @@ _GLIBCXX_BEGIN_NAMESPACE_VERSION
     static_assert(__least_max_value <= __PTRDIFF_MAX__);
 
   public:
-    explicit counting_semaphore(ptrdiff_t __desired = 0) noexcept
+    constexpr explicit counting_semaphore(ptrdiff_t __desired = 0) noexcept
     : _M_sem(__desired), _M_wait(nullptr)
 	{ assert(__desired >= 0 && __desired <= max()); }
 

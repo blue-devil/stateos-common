@@ -74,14 +74,14 @@ _GLIBCXX_BEGIN_NAMESPACE_VERSION
     }
 
     bool
-    try_wait() noexcept
+    try_wait() const noexcept
     {
       critical_section cs;
       return _M_latch == 0;
     }
 
     void
-    wait() noexcept
+    wait() const noexcept
     {
       critical_section cs;
       if (_M_latch != 0)
@@ -97,7 +97,7 @@ _GLIBCXX_BEGIN_NAMESPACE_VERSION
 
   private:
     ptrdiff_t _M_latch;
-    tsk_t    *_M_wait;
+    mutable tsk_t *_M_wait; // const wait() blocks on the queue of the waiting tasks
   };
 
 _GLIBCXX_END_NAMESPACE_VERSION
