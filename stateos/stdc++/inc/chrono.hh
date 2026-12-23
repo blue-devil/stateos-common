@@ -62,12 +62,23 @@ namespace std
 				return duration_cast<chrono::duration<intmax_t, period>>(_time).count() +
 				      (duration_cast<chrono::duration<intmax_t, period>>(_time) < _time ? 1 : 0);
 			}
+			// a positive delay of at least INFINITE ticks, or one whose conversion to ticks (ticks) would overflow intmax_t
+			template<class Rep, class Period> static constexpr
+			bool infinite( const chrono::duration<Rep, Period>& _time )
+			{
+				using CR = typename common_type<Rep, intmax_t>::type;
+				using CF = ratio_divide<Period, period>;
+				using CP = typename common_type<chrono::duration<intmax_t, period>, chrono::duration<Rep, Period>>::type::period;
+				using CT = ratio_divide<Period, CP>;
+				return static_cast<CR>(_time.count()) > static_cast<CR>(INTMAX_MAX / (CF::num > CT::num ? CF::num : CT::num)) ||
+				       static_cast<CR>(_time.count()) / static_cast<CR>(CF::den) >= static_cast<CR>((static_cast<uintmax_t>(INFINITE) < static_cast<uintmax_t>(INTMAX_MAX) ? static_cast<intmax_t>(INFINITE) : INTMAX_MAX) / CF::num);
+			}
 		public:
 			// negative delay: IMMEDIATE, delay out of range: INFINITE
 			template<class Rep, class Period> static constexpr
 			rep count( const chrono::duration<Rep, Period>& _delay )
 			{
-				return ticks(_delay) <= 0 ? IMMEDIATE : static_cast<uintmax_t>(ticks(_delay)) >= INFINITE ? INFINITE : static_cast<rep>(ticks(_delay));
+				return _delay <= _delay.zero() ? IMMEDIATE : infinite(_delay) || static_cast<uintmax_t>(ticks(_delay)) >= INFINITE ? INFINITE : static_cast<rep>(ticks(_delay));
 			}
 
 			// steady_clock and system_clock count from the system start (chrono.cc), other clocks through now()
