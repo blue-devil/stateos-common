@@ -44,6 +44,16 @@
 #include <assert.h>
 #include "osport.h"
 
+#if !defined(__cplusplus) && !defined(static_assert) // C99: static_assert of <assert.h> is C11
+#if defined(__GNUC__)
+#define   static_assert(C, M) __extension__ _Static_assert(C, M)
+#elif defined(__SDCC)
+#define   static_assert(C, M) _Static_assert(C, M)
+#else
+#define   static_assert(C, M) assert(C)
+#endif
+#endif
+
 /* -------------------------------------------------------------------------- */
 
 #ifdef __cplusplus
