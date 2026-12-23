@@ -82,8 +82,9 @@ void port_sys_init( void )
 	TIM3->ARR  = CNT_MAX;
 	#endif
 	TIM3->PSC  = (CPU_FREQUENCY)/(OS_FREQUENCY)-1;
-	TIM3->EGR  = TIM_EGR_UG;
-	TIM3->CR1  = TIM_CR1_CEN;
+	TIM3->CR1  = TIM_CR1_URS; // the update event of UG does not set UIF
+	TIM3->EGR  = TIM_EGR_UG;  // loads the prescaler (PSC is buffered)
+	TIM3->CR1  = TIM_CR1_URS | TIM_CR1_CEN;
 	#if HW_TIMER_SIZE < OS_TIMER_SIZE
 	TIM3->DIER = TIM_DIER_UIE;
 	#endif
