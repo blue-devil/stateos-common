@@ -274,8 +274,20 @@ struct ConditionVariable : public __cnd
 	int  waitFor  ( mtx_t& _mtx, const T& _delay, F _stopWaiting )
 	{
 		auto _time = Clock::count(_delay);
-		return (_time == INFINITE) ? wait(_mtx, _stopWaiting)
-		                           : waitUntil(_mtx, sys_time() + _time, _stopWaiting);
+		if (_time == INFINITE)
+			return wait(_mtx, _stopWaiting);
+		// the remaining time, counted from the start (a time point sys_time() + _time farther than CNT_LIMIT is taken as the past)
+		cnt_t _start = sys_time();
+		int result = E_SUCCESS;
+		while (!_stopWaiting())
+		{
+			cnt_t _done = sys_time() - _start;
+			if ((result = _done < _time ? waitFor(_mtx, _time - _done) : E_TIMEOUT) != E_SUCCESS)
+				break;
+		}
+		if (result == E_TIMEOUT && _stopWaiting())  // the mutex is held again, the condition may have been satisfied during the timeout
+			result = E_SUCCESS;
+		return result;
 	}
 	/// wait until given timepoint until _stopWaiting() returns true (E_SUCCESS)
 	template<typename T, typename F>
