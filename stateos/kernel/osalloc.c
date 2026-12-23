@@ -29,8 +29,16 @@
 
  ******************************************************************************/
 
+#if defined(__SDCC) && __STDC_VERSION__ >= 201112L
+#define  aligned_alloc __sdcc_aligned_alloc // stdlib.h of sdcc (C11) has an inline definition of aligned_alloc
+#endif
+
 #include "osalloc.h"
 #include "inc/oscriticalsection.h"
+
+#if defined(__SDCC) && __STDC_VERSION__ >= 201112L
+#undef   aligned_alloc
+#endif
 
 /* -------------------------------------------------------------------------- */
 
