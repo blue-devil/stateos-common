@@ -72,7 +72,8 @@ function(setup_target_compiler target)
 		target_compile_options(${target} PRIVATE -fdiagnostics-color)
 	endif()
 
-	if (WIN32 OR CMAKE_HOST_SYSTEM_NAME STREQUAL "MSYS")
+	if (CMAKE_HOST_WIN32 OR CMAKE_HOST_SYSTEM_NAME STREQUAL "MSYS") # WIN32 is false with CMAKE_SYSTEM_NAME Generic, but gcc adds .exe
+	set_target_properties(${target} PROPERTIES SUFFIX .exe)
 	set(elf_file ${target}.exe)
 	else()
 	set(elf_file ${target})
