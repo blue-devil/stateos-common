@@ -37,6 +37,7 @@
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#undef  INFINITE // <windows.h> defines INFINITE as 0xFFFFFFFF, the kernel as CNT_MAX
 #endif
 
 #include "oskernel.h"
