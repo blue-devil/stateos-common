@@ -1050,6 +1050,18 @@ using this_task = baseTask::Current; ///< alias of thisTask
 template<size_t size_>
 struct TaskT : public baseTask, public baseStack<size_>
 {
+#if __cplusplus >= 201402L
+private: // the overloads without the priority: the first argument is the task proc, not a priority
+#if __cplusplus >= 201703L && !defined(__ICCARM__)
+	template<typename F, typename... A>
+	using IfProc = std::enable_if_t<std::is_invocable_v<F, A...>>;
+#else
+	template<typename F, typename... A>
+	using IfProc = std::enable_if_t<!std::is_convertible<F, unsigned>::value>;
+#endif
+public:
+#endif
+
 	/// constructor, see the constructor parameters of the class
 	template<class F>
 	TaskT( const unsigned _prio, F&& _proc ):
@@ -1066,12 +1078,10 @@ struct TaskT : public baseTask, public baseStack<size_>
 	TaskT( const unsigned _prio, F&& _proc, A&&... _args ):
 	TaskT<size_>{_prio, std::bind(std::forward<F>(_proc), std::forward<A>(_args)...)} {}
 
-#if __cplusplus >= 201703L && !defined(__ICCARM__)
 	/// constructor, see the constructor parameters of the class
-	template<typename F, typename... A, typename = std::enable_if_t<std::is_invocable_v<F, A...>>>
+	template<typename F, typename... A, typename = IfProc<F, A...>>
 	TaskT( F&& _proc, A&&... _args ):
 	TaskT<size_>{std::bind(std::forward<F>(_proc), std::forward<A>(_args)...)} {}
-#endif
 #endif
 
 	~TaskT() { assert(__tsk::hdr.id == ID_STOPPED); }
@@ -1135,14 +1145,12 @@ public:
 		return Make(_prio, std::bind(std::forward<F>(_proc), std::forward<A>(_args)...));
 	}
 
-#if __cplusplus >= 201703L && !defined(__ICCARM__)
 	/** @overload */
-	template<typename F, typename... A, typename = std::enable_if_t<std::is_invocable_v<F, A...>>> static
+	template<typename F, typename... A, typename = IfProc<F, A...>> static
 	TaskT<size_> Make( F&& _proc, A&&... _args )
 	{
 		return Make(std::bind(std::forward<F>(_proc), std::forward<A>(_args)...));
 	}
-#endif
 #endif
 
 /**
@@ -1179,14 +1187,12 @@ public:
 		return Start(_prio, std::bind(std::forward<F>(_proc), std::forward<A>(_args)...));
 	}
 
-#if __cplusplus >= 201703L && !defined(__ICCARM__)
 	/** @overload */
-	template<typename F, typename... A, typename = std::enable_if_t<std::is_invocable_v<F, A...>>> static
+	template<typename F, typename... A, typename = IfProc<F, A...>> static
 	TaskT<size_> Start( F&& _proc, A&&... _args )
 	{
 		return Start(std::bind(std::forward<F>(_proc), std::forward<A>(_args)...));
 	}
-#endif
 #endif
 
 #if __cplusplus >= 201402L
@@ -1246,14 +1252,12 @@ public:
 		return Create(_prio, std::bind(std::forward<F>(_proc), std::forward<A>(_args)...));
 	}
 
-#if __cplusplus >= 201703L && !defined(__ICCARM__)
 	/** @overload */
-	template<typename F, typename... A, typename = std::enable_if_t<std::is_invocable_v<F, A...>>> static
+	template<typename F, typename... A, typename = IfProc<F, A...>> static
 	Ptr Create( F&& _proc, A&&... _args )
 	{
 		return Create(std::bind(std::forward<F>(_proc), std::forward<A>(_args)...));
 	}
-#endif
 #endif
 
 /**
@@ -1306,14 +1310,12 @@ public:
 		return Detached(_prio, std::bind(std::forward<F>(_proc), std::forward<A>(_args)...));
 	}
 
-#if __cplusplus >= 201703L && !defined(__ICCARM__)
 	/** @overload */
-	template<typename F, typename... A, typename = std::enable_if_t<std::is_invocable_v<F, A...>>> static
+	template<typename F, typename... A, typename = IfProc<F, A...>> static
 	Ptr Detached( F&& _proc, A&&... _args )
 	{
 		return Detached(std::bind(std::forward<F>(_proc), std::forward<A>(_args)...));
 	}
-#endif
 #endif
 };
 

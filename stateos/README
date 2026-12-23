@@ -156,6 +156,7 @@ Features:
 - the description of StateMachineT says that the states of the actions must outlive the state machine: its destructor unlinks the actions through their owner states, so a state destroyed before the state machine (e.g. a local object defined after it) was read after its destruction; no change in the code
 - stdc++, C++20 conformance: latch::try_wait, latch::wait and barrier::wait are const, and the constructors of barrier and counting_semaphore are constexpr, so a const std::latch can be waited on, and constinit std::barrier<> and constinit std::binary_semaphore compile (they did not, unlike with the hosted libstdc++)
 - OnceFlag::call is described as like std::call_once, but called the function directly, so a member function pointer with an object (of.call(&S::init, &s, 1), as std::call_once accepts) did not compile; since C++17 it calls the function through std::invoke (INVOKE)
+- the constructor TaskT(proc, args...) and the functions Make, Start, Create and Detached with a task proc and its arguments but without the priority were available only since C++17 (not with IAR), so for example Semaphore-Binary-2.cpp of the stateos repository did not compile in C++14, while IntrOS has them since C++14; they are available since C++14: since C++17 (not with IAR) they are selected when the task proc is invocable with the arguments (std::is_invocable), otherwise when the first argument is not convertible to unsigned (a priority)
 ---------
 7.1
 - updated os version
