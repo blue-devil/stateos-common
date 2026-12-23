@@ -238,6 +238,9 @@ int core_tsk_waitNext( tsk_t **que, cnt_t delay )
 {
 	tsk_t *cur = System.cur;
 
+	if (delay == IMMEDIATE && que != &cur->obj.queue) // tsk_sleep* gives up the processor anyway
+		return E_TIMEOUT;   // a poll does not touch the current object: it may be a timer (a poll in its callback)
+
 	assert_tsk_context();
 
 	cur->delay = delay;
