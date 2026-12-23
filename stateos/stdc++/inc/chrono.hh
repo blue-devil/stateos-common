@@ -100,8 +100,11 @@ namespace std
 
 //-----------------------------------------------------------------------------
 
-struct ostime_t : public ::timespec
+struct ostime_t // the members of ::timespec, an aggregate also before C++17 (libstdc++ creates __gthread_time_t{tv_sec, tv_nsec})
 {
+	::time_t tv_sec;
+	long     tv_nsec;
+
 	cnt_t to_ticks() const
 	{
 		auto sec  = std::chrono::seconds(tv_sec);
