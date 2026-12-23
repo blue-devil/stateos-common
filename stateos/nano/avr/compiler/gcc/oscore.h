@@ -129,7 +129,7 @@ bool port_isr_context( void )
 /* -------------------------------------------------------------------------- */
 // get current stack pointer
 
-__STATIC_INLINE
+__STATIC_FORCEINLINE
 void * port_get_sp( void )
 {
 	return (void *) SP;
@@ -138,7 +138,7 @@ void * port_get_sp( void )
 /* -------------------------------------------------------------------------- */
 // set current stack pointer
 
-__STATIC_INLINE
+__STATIC_FORCEINLINE
 void port_set_sp( void *sp )
 {
 	SP = (uint16_t) sp;

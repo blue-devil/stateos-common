@@ -43,6 +43,9 @@
 #ifndef __STATIC_INLINE
 #define __STATIC_INLINE       static inline
 #endif
+#ifndef __STATIC_FORCEINLINE
+#define __STATIC_FORCEINLINE  static inline __attribute__((always_inline))
+#endif
 #ifndef __WFI
 #define __WFI()               asm volatile ("sleep" ::: "memory")
 #endif
