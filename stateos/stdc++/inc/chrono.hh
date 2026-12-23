@@ -81,12 +81,14 @@ namespace std
 				return _delay <= _delay.zero() ? IMMEDIATE : infinite(_delay) || static_cast<uintmax_t>(ticks(_delay)) >= INFINITE ? INFINITE : static_cast<rep>(ticks(_delay));
 			}
 
-			// steady_clock and system_clock count from the system start (chrono.cc), other clocks through now()
+			// a time point as the system time: counted from the system time now (a past time point: now, timeout at once; a time point
+			// farther than CNT_LIMIT ticks: cut to CNT_LIMIT ticks, the kernel would take it as the past); steady_clock and system_clock
+			// count from the system start (chrono.cc), so their time points are compared with sys_time(), other clocks through now()
 			template<class Clock, class Duration> static
 			rep until( const chrono::time_point<Clock, Duration>& _time )
 			{
 				return is_same<Clock, systick>::value || is_same<Clock, steady_clock>::value || is_same<Clock, system_clock>::value ?
-				       static_cast<rep>(ticks(_time.time_since_epoch())) : static_cast<rep>(::sys_time() + count(_time - Clock::now()));
+				       since(::sys_time(), _time.time_since_epoch()) : after(::sys_time(), count(_time - Clock::now()));
 			}
 
 			static constexpr
@@ -94,6 +96,18 @@ namespace std
 
 			static constexpr
 			rep until( const rep _time )  { return _time; }
+		private:
+			// a delay from _now as the system time, cut to CNT_LIMIT ticks
+			static constexpr
+			rep after( const rep _now, const rep _delay ) { return static_cast<rep>(_now + (_delay < CNT_LIMIT ? _delay : CNT_LIMIT)); }
+
+			// a time point since the system start, as the delay from _now
+			template<class Rep, class Period> static constexpr
+			rep since( const rep _now, const chrono::duration<Rep, Period>& _time )
+			{
+				return after(_now, _time <= _time.zero() ? IMMEDIATE : infinite(_time) ? INFINITE : ticks(_time) <= static_cast<intmax_t>(_now) ? IMMEDIATE :
+				                   count(chrono::duration<intmax_t, period>(ticks(_time) - static_cast<intmax_t>(_now))));
+			}
 		};
 	}		// namespace chrono
 }			// namespace std
