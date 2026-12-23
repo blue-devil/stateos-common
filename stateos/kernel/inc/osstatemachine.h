@@ -670,7 +670,8 @@ struct Action : public __hsm_action
  *
  * @note    the actions of the table keep their addresses (std::list), so they can be added also after start()
  *          (the next start() links them); the destructor unlinks them from the states: the state machine must be
- *          stopped, with no task waiting on its event queue (assertion in DEBUG)
+ *          stopped, with no task waiting on its event queue (assertion in DEBUG), and the states of the actions
+ *          must still exist: define the states before the state machine (objects are destroyed in reverse order)
  */
 
 template<unsigned limit_ = 1>
